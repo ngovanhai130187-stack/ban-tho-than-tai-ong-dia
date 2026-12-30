@@ -1,1 +1,57 @@
-# ban-tho-than-tai
+# Bàn Thờ Thần Tài - Ông Địa Thư Giãn
+
+Ứng dụng nhỏ trên màn hình Windows giúp giảm căng thẳng: thắp hương, gõ mõ, đọc kinh, hít thở và dâng lễ.
+Chạy hoàn toàn offline: hình vẽ bằng SVG/Canvas, âm thanh tổng hợp bằng Web Audio, font chữ nhúng sẵn.
+
+## Chạy thử
+
+Cần [Node.js](https://nodejs.org) bản 22.12 trở lên.
+
+```bash
+npm install
+npm start
+```
+
+## Đóng gói ra file .exe
+
+```bash
+npm run build
+```
+
+Kết quả nằm trong `dist/`:
+
+- `BanThoThanTai-Setup-1.0.0.exe`: bộ cài đặt, tạo shortcut ngoài Desktop và Start Menu, gỡ được trong Settings của Windows.
+- `BanThoThanTai-1.0.0-portable.exe`: chạy ngay, không cần cài đặt.
+
+Chỉ build một loại: `npm run build:setup` hoặc `npm run build:portable`.
+
+- Lần build đầu cần mạng để tải Electron và công cụ đóng gói.
+- File chưa có chữ ký số nên Windows SmartScreen có thể cảnh báo: chọn **More info → Run anyway**.
+- Mỗi lần mở, bản portable tự giải nén nên có thể mất vài giây.
+
+## Cách dùng
+
+| Thao tác | Cách làm |
+| --- | --- |
+| Thắp hương | Bấm bát hương hoặc nút **Thắp hương** (5, 15 hoặc 30 phút, chọn trong Cài đặt) |
+| Gõ mõ | Bấm vào mõ hoặc nhấn **Space**; **Tự động gõ** có thanh chỉnh nhịp |
+| Đọc kinh / thư giãn | Nút **Đọc kinh**; bấm vào khung chữ để sang câu tiếp |
+| Hít thở 4-4-4 | Nút **Thở 4-4-4**; **Esc** để dừng |
+| Dâng lễ | Nút **Dâng lễ**: cà phê sữa đá, trà nóng, trái cây |
+| Âm lượng, nhạc riêng, độ trong suốt | Nút **Cài đặt** |
+| Ghim, tắt tiếng, thu xuống khay, thoát | Các nút trên thanh tiêu đề (kéo thanh này để di chuyển) |
+
+Chuột phải vào biểu tượng ở khay hệ thống: Hiện/Ẩn, Tắt tiếng nhanh, Ghim trên cùng, Thoát.
+Bộ đếm, cài đặt và vị trí cửa sổ được lưu trong `%APPDATA%\BanThoThanTai`.
+
+## Cấu trúc
+
+```
+src/main/       cửa sổ, khay hệ thống, chọn file nhạc
+src/renderer/   giao diện: index.html, css/, fonts/, js/
+build/          biểu tượng ứng dụng
+scripts/        vẽ lại biểu tượng (npm run icons)
+test/           kiểm thử tự động trên ứng dụng thật (npm test)
+```
+
+Thêm hoặc sửa câu kinh: `src/renderer/js/sutra.js`. Sửa câu chữ khi gõ mõ: `src/renderer/js/mo.js`.

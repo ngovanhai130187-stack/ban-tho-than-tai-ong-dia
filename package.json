@@ -1,0 +1,73 @@
+{
+  "name": "ban-tho-than-tai",
+  "productName": "Bàn Thờ Thần Tài - Ông Địa Thư Giãn",
+  "version": "1.0.0",
+  "description": "Bàn thờ Thần Tài - Ông Địa thư giãn ngay trên màn hình làm việc",
+  "author": "Ban Tho Than Tai",
+  "license": "MIT",
+  "private": true,
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "electron test/smoke.js",
+    "icons": "electron scripts/make-icons.js",
+    "build": "electron-builder --win --x64 --publish never",
+    "build:portable": "electron-builder --win portable --x64 --publish never",
+    "build:setup": "electron-builder --win nsis --x64 --publish never"
+  },
+  "build": {
+    "appId": "vn.thugian.banthothantai",
+    "productName": "Bàn Thờ Thần Tài - Ông Địa Thư Giãn",
+    "executableName": "BanThoThanTai",
+    "electronLanguages": [
+      "vi",
+      "en-US"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "portable": {
+      "artifactName": "BanThoThanTai-${version}-portable.exe"
+    },
+    "nsis": {
+      "artifactName": "BanThoThanTai-Setup-${version}.exe",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Bàn Thờ Thần Tài",
+      "uninstallDisplayName": "Bàn Thờ Thần Tài - Ông Địa Thư Giãn",
+      "installerLanguages": [
+        "vi_VN"
+      ],
+      "language": "1066"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0"
+  }
+}

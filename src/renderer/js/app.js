@@ -1,0 +1,126 @@
+'use strict';
+/** Kết nối thanh tiêu đề, bảng cài đặt, phím tắt và tiến trình chính của Electron. */
+(() => {
+  const { $, store, audio } = App;
+  const { desktop } = window;
+  const percent = (value) => `${Math.round(value * 100)}%`;
+
+  // ---- Thanh tiêu đề ----
+  function setPinned(value) {
+    store.set('pinned', value);
+    $('#btnPin').setAttribute('aria-pressed', String(value));
+    desktop.setPinned(value);
+  }
+  function setMuted(value) {
+    audio.setMuted(value);
+    $('#btnMute').setAttribute('aria-pressed', String(value));
+    $('#btnMute').title = value ? 'Bật tiếng' : 'Tắt tiếng';
+    desktop.reportMuted(value);
+  }
+  $('#btnPin').addEventListener('click', () => setPinned(!store.get('pinned', false)));
+  $('#btnMute').addEventListener('click', () => setMuted(!audio.muted));
+  $('#btnTray').addEventListener('click', () => desktop.hideToTray());
+  $('#btnClose').addEventListener('click', () => desktop.quit());
+  desktop.onSetMuted(setMuted);
+  desktop.onSetPinned(setPinned);
+  desktop.onVisibility((visible) => App.effects.setRunning(visible));
+
+  // ---- Bảng cài đặt ----
+  const settings = $('#settings');
+  function toggleSettings(open = settings.hidden) {
+    settings.hidden = !open;
+    $('#btnSettings').classList.toggle('active', open);
+  }
+  $('#btnSettings').addEventListener('click', () => toggleSettings());
+  $('#btnSettingsClose').addEventListener('click', () => toggleSettings(false));
+
+  function paintRange(input) {
+    const { min, max, value } = input;
+    input.style.setProperty('--fill', `${((value - min) / (max - min)) * 100}%`);
+  }
+  for (const input of document.querySelectorAll('input[type=range]')) {
+    input.addEventListener('input', () => paintRange(input));
+  }
+
+  for (const input of document.querySelectorAll('[data-volume]')) {
+    const name = input.dataset.volume;
+    const output = input.nextElementSibling;
+    input.value = Math.round(audio.volumes[name] * 100);
+    output.textContent = percent(audio.volumes[name]);
+    input.addEventListener('input', () => {
+      audio.setVolume(name, input.value / 100);
+      output.textContent = `${input.value}%`;
+    });
+    // Nghe thử khi thả tay
+    input.addEventListener('change', () => {
+      if (name === 'mo') audio.mo();
+      if (name === 'bell') audio.smallBell();
+    });
+  }
+
+  const opacity = $('#opacity');
+  function applyOpacity() {
+    $('#opacityValue').textContent = `${opacity.value}%`;
+    store.set('opacity', Number(opacity.value));
+    desktop.setOpacity(opacity.value / 100);
+  }
+  opacity.value = store.get('opacity', 100);
+  opacity.addEventListener('input', applyOpacity);
+
+  const durations = [...document.querySelectorAll('[data-minutes]')];
+  function paintDuration() {
+    for (const b of durations) b.setAttribute('aria-pressed', String(Number(b.dataset.minutes) === App.incense.minutes));
+  }
+  for (const b of durations) {
+    b.addEventListener('click', () => {
+      App.incense.setMinutes(Number(b.dataset.minutes));
+      paintDuration();
+      if (App.incense.burning) App.toast('Thời gian mới áp dụng cho lần thắp hương sau');
+    });
+  }
+
+  // ---- Nhạc nền ----
+  function paintMusic() {
+    const { track, trackCount, musicOn } = audio;
+    $('#btnMusic').textContent = musicOn ? 'Dừng nhạc' : 'Phát nhạc';
+    $('#btnMusic').setAttribute('aria-pressed', String(musicOn));
+    $('#musicName').textContent = track ? track.name : 'Nhạc thiền có sẵn';
+    $('#musicName').title = track ? track.name : '';
+    $('#btnNextTrack').hidden = trackCount < 2;
+    $('#btnClearTracks').hidden = trackCount === 0;
+  }
+  audio.onMusicChange(paintMusic);
+  $('#btnMusic').addEventListener('click', () => (audio.musicOn ? audio.stopMusic() : audio.startMusic()));
+  $('#btnNextTrack').addEventListener('click', () => audio.nextTrack());
+  $('#btnClearTracks').addEventListener('click', () => audio.setTracks([]));
+  $('#btnPickMusic').addEventListener('click', async () => {
+    const files = await desktop.pickMusic();
+    if (!files.length) return;
+    audio.setTracks(files);
+    if (!audio.musicOn) audio.startMusic();
+  });
+
+  // ---- Phím tắt: Space luôn là gõ mõ, kể cả khi một nút đang được chọn ----
+  window.addEventListener('keydown', (event) => {
+    if (event.code === 'Space') {
+      event.preventDefault();
+      if (!event.repeat) App.mo.knock();
+    } else if (event.key === 'Escape') {
+      toggleSettings(false);
+      App.offering.toggleMenu(false);
+      App.breathing.stop();
+    }
+  }, true);
+  window.addEventListener('keyup', (event) => {
+    if (event.code === 'Space') event.preventDefault();
+  }, true);
+  window.addEventListener('dragover', (event) => event.preventDefault());
+  window.addEventListener('drop', (event) => event.preventDefault());
+
+  setPinned(store.get('pinned', false));
+  setMuted(audio.muted);
+  applyOpacity();
+  paintDuration();
+  paintMusic();
+  document.querySelectorAll('input[type=range]').forEach(paintRange);
+})();

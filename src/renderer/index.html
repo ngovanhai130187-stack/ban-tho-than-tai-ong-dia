@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src file:">
+  <title>Bàn Thờ Thần Tài - Ông Địa Thư Giãn</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="titlebar">
+    <h1>Bàn Thờ Thần Tài - Ông Địa</h1>
+    <button id="btnPin" data-icon="pin" title="Ghim trên cùng" aria-label="Ghim trên cùng" aria-pressed="false"></button>
+    <button id="btnMute" data-icon="sound" title="Tắt tiếng" aria-label="Tắt tiếng" aria-pressed="false"></button>
+    <button id="btnTray" data-icon="tray" title="Thu xuống khay hệ thống" aria-label="Thu xuống khay hệ thống"></button>
+    <button id="btnClose" data-icon="close" title="Thoát" aria-label="Thoát"></button>
+  </header>
+
+  <main id="stage">
+    <div id="stageArt"></div>
+    <canvas id="fx"></canvas>
+    <section id="breathing" hidden>
+      <div class="breath-wrap">
+        <div id="breathCircle"></div>
+        <div class="breath-text"><strong id="breathName"></strong><span id="breathCount"></span></div>
+      </div>
+      <p id="breathCycle"></p>
+      <button id="btnBreathStop" class="small">Kết thúc</button>
+    </section>
+    <div id="toast" role="status"></div>
+  </main>
+
+  <div id="incenseMeter"><div class="track"><div id="incenseBar"></div></div><span id="incenseText"></span></div>
+
+  <section id="moArea">
+    <div class="counter"><small>Hôm nay</small><strong id="count">0</strong><small>tiếng mõ</small></div>
+    <button id="moButton" title="Bấm hoặc nhấn phím Space để gõ mõ" aria-label="Gõ mõ"></button>
+    <div class="auto">
+      <button id="btnAuto" class="small" aria-pressed="false">Tự động gõ</button>
+      <input id="speed" type="range" min="0" max="100" aria-label="Tốc độ gõ mõ">
+      <small>Nhịp: <span id="speedLabel"></span></small>
+    </div>
+  </section>
+  <div id="floats" aria-hidden="true"></div>
+
+  <section id="sutra"><small id="sutraTitle"></small><p id="sutraLine"></p></section>
+
+  <nav id="toolbar">
+    <button id="btnIncense" data-icon="incense"><span>Thắp hương</span></button>
+    <button id="btnSutra" data-icon="book" aria-pressed="false" title="Đọc kinh / Thư giãn"><span>Đọc kinh</span></button>
+    <button id="btnBreath" data-icon="breath" title="Hít thở sâu (4-4-4)"><span>Thở 4-4-4</span></button>
+    <button id="btnOffer" data-icon="gift" aria-expanded="false"><span>Dâng lễ</span></button>
+    <button id="btnSettings" data-icon="settings" title="Âm thanh, độ trong suốt, thời gian hương"><span>Cài đặt</span></button>
+  </nav>
+
+  <div id="offerMenu" hidden>
+    <button data-offer="coffee">Cà phê sữa đá</button>
+    <button data-offer="tea">Trà nóng</button>
+    <button data-offer="fruit">Trái cây tươi</button>
+  </div>
+
+  <section id="settings" hidden>
+    <div class="head"><h2>Cài đặt</h2><button id="btnSettingsClose" data-icon="close" aria-label="Đóng cài đặt"></button></div>
+    <h3>Âm lượng</h3>
+    <label class="row"><span>Tiếng mõ</span><input type="range" min="0" max="100" data-volume="mo"><output></output></label>
+    <label class="row"><span>Tiếng chuông</span><input type="range" min="0" max="100" data-volume="bell"><output></output></label>
+    <label class="row"><span>Nhạc nền</span><input type="range" min="0" max="100" data-volume="music"><output></output></label>
+    <h3>Nhạc nền</h3>
+    <div class="music"><span id="musicName"></span><button id="btnNextTrack" class="small">Bài kế</button><button id="btnClearTracks" class="small">Bỏ file</button></div>
+    <div class="buttons"><button id="btnMusic" class="small" aria-pressed="false"></button><button id="btnPickMusic" class="small">Chọn file .mp3 từ máy…</button></div>
+    <h3>Bàn thờ</h3>
+    <label class="row"><span>Độ trong suốt</span><input id="opacity" type="range" min="50" max="100"><output id="opacityValue"></output></label>
+    <div class="row"><span>Hương cháy</span><div class="segmented">
+      <button data-minutes="5">5 phút</button><button data-minutes="15">15 phút</button><button data-minutes="30">30 phút</button></div></div>
+  </section>
+
+  <script src="js/store.js"></script>
+  <script src="js/synth.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/altar-art.js"></script>
+  <script src="js/boot.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/incense.js"></script>
+  <script src="js/mo.js"></script>
+  <script src="js/sutra.js"></script>
+  <script src="js/breathing.js"></script>
+  <script src="js/offering.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

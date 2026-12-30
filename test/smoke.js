@@ -1,0 +1,206 @@
+'use strict';
+/**
+ * Chạy ứng dụng thật rồi thử từng tính năng: npm test
+ * Đặt SHOT_DIR=<thư mục> để lưu ảnh chụp, TEST_AUDIO=<file> để thử file nhạc riêng.
+ */
+const { app, BrowserWindow, dialog } = require('electron');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'bantho-'));
+process.env.BANTHO_USER_DATA = temp;
+require('../src/main/main.js');
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const errors = [];
+let failures = 0;
+function check(name, ok, detail = '') {
+  if (!ok) failures++;
+  console.log(`${ok ? 'ĐẠT ' : 'LỖI '} ${name}${detail === '' ? '' : ` (${detail})`}`);
+}
+
+function makeWav(file) {
+  const samples = 44100 * 3;
+  const b = Buffer.alloc(44 + samples * 2);
+  b.write('RIFF', 0); b.writeUInt32LE(36 + samples * 2, 4); b.write('WAVEfmt ', 8);
+  b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
+  b.writeUInt32LE(44100, 24); b.writeUInt32LE(88200, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34);
+  b.write('data', 36); b.writeUInt32LE(samples * 2, 40);
+  for (let i = 0; i < samples; i++) b.writeInt16LE(Math.round(6000 * Math.sin(i * 0.06)), 44 + i * 2);
+  fs.writeFileSync(file, b);
+}
+
+async function run() {
+  await app.whenReady();
+  while (!BrowserWindow.getAllWindows().length) await sleep(20);
+  const win = BrowserWindow.getAllWindows()[0];
+  const web = win.webContents;
+  web.on('console-message', (e) => { if (e.level === 'warning' || e.level === 'error') errors.push(e.message); });
+  web.on('render-process-gone', (_e, d) => errors.push(`renderer: ${d.reason}`));
+  if (web.isLoading() || !web.getURL()) await new Promise((r) => web.once('did-finish-load', r));
+  await sleep(1200);
+
+  const js = (code) => web.executeJavaScript(code, true);
+  const shot = async (name) => {
+    if (!process.env.SHOT_DIR) return;
+    fs.writeFileSync(path.join(process.env.SHOT_DIR, `${name}.png`), (await web.capturePage()).toPNG());
+  };
+  const click = async (selector) => {
+    const { x, y } = await js(`(() => { const r = document.querySelector('${selector}').getBoundingClientRect(); return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) }; })()`);
+    const z = web.getZoomFactor();
+    const at = { x: Math.round(x * z), y: Math.round(y * z) };
+    web.sendInputEvent({ type: 'mouseDown', ...at, button: 'left', clickCount: 1 });
+    web.sendInputEvent({ type: 'mouseUp', ...at, button: 'left', clickCount: 1 });
+    await sleep(80);
+  };
+  const press = async (keyCode) => {
+    web.sendInputEvent({ type: 'keyDown', keyCode });
+    web.sendInputEvent({ type: 'keyUp', keyCode });
+    await sleep(80);
+  };
+  const count = () => js('App.mo.count');
+
+  check('Kích thước vùng hiển thị', (await js('innerWidth + "x" + innerHeight')) === '420x620', await js('innerWidth + "x" + innerHeight'));
+  check('Đủ font tiếng Việt', await js(`document.fonts.load('600 14px "Be Vietnam Pro"', 'Ộễ').then((f) => f.length > 0)`));
+  await shot('1-mo-dau');
+
+  // Âm thanh: dựng offline từng nhạc cụ, đo biên độ
+  const peaks = await js(`(async () => {
+    const out = {};
+    for (const [name, args] of [['woodblock', []], ['smallBell', []], ['bowl', []], ['ignite', []], ['crackle', []], ['pluck', [440]], ['pad', [[110, 146], 2]]]) {
+      const ctx = new OfflineAudioContext(1, 44100 * 2, 44100);
+      App.synth[name](ctx, ctx.destination, 0.01, ...args);
+      const data = (await ctx.startRendering()).getChannelData(0);
+      out[name] = +data.reduce((m, v) => Math.max(m, Math.abs(v)), 0).toFixed(3);
+    }
+    return out;
+  })()`);
+  for (const [name, peak] of Object.entries(peaks)) check(`Âm ${name}`, peak > 0.01 && peak <= 1.35, `đỉnh ${peak}`);
+
+  // Gõ mõ
+  await click('#moButton');
+  check('Bấm chuột gõ mõ', (await count()) === 1, await count());
+  await press('Space');
+  check('Phím Space gõ mõ, không gõ đúp', (await count()) === 2, await count());
+  const seen = await js(`[...document.querySelectorAll('.float')].map((e) => e.textContent).join(' | ')`);
+  check('Chữ nổi luân phiên', seen === 'Tâm An | Bớt Căng Thẳng', seen);
+  await js(`document.querySelector('#speed').value = 100; document.querySelector('#speed').dispatchEvent(new Event('input'))`);
+  await click('#btnAuto');
+  await sleep(3000);
+  const auto = (await count()) - 2;
+  check('Tự động gõ 120 nhịp/phút', auto >= 5 && auto <= 7, `${auto} tiếng / 3 giây`);
+  await shot('2-go-mo');
+  win.hide();
+  await sleep(300);
+  const before = await count();
+  await sleep(2000);
+  const hidden = (await count()) - before;
+  check('Vẫn gõ đều khi ẩn trong khay', hidden >= 3 && hidden <= 5, `${hidden} tiếng / 2 giây`);
+  check('Ngừng vẽ khi ẩn', await js(`document.body.classList.contains('paused')`));
+  win.show();
+  await sleep(200);
+  check('Vẽ lại khi hiện', !(await js(`document.body.classList.contains('paused')`)));
+  await click('#btnAuto');
+  check('Dừng tự động gõ', !(await js('App.mo.auto')));
+  await js(`localStorage.setItem('bantho.knocks', '{"date":"2000-01-01","count":99}')`);
+
+  // Thắp hương bằng cách bấm vào bát hương
+  await click('#bowl > rect:last-child');
+  await sleep(600);
+  await shot('3-dang-thap');
+  await sleep(1500);
+  check('Hương cháy', await js('App.incense.burning'), await js(`document.querySelector('#incenseText').textContent`));
+  await sleep(6000);
+  const smoke = await js('App.effects.smokeCount');
+  check('Có khói hương', smoke > 200, `${smoke} hạt`);
+  await shot('4-khoi-huong');
+
+  // Dâng lễ
+  for (const item of ['coffee', 'tea', 'fruit']) {
+    await click('#btnOffer');
+    if (item === 'coffee') await shot('5-menu-le');
+    await click(`[data-offer=${item}]`);
+    await sleep(700);
+  }
+  check('Dâng lễ, hai ông cười', await js(`document.querySelector('#altar').classList.contains('smiling') && document.querySelectorAll('.offering.placed').length === 2`));
+  await shot('6-dang-le');
+
+  // Đọc kinh
+  await click('#btnSutra');
+  await sleep(2600);
+  check('Đọc kinh kèm nhạc nền', await js('App.sutra.on && App.audio.musicOn'));
+  const overflow = await js(`(() => { const p = document.querySelector('#sutraLine'); const old = p.textContent; const bad = App.sutra.LINES.filter(({ line }) => { p.textContent = line; return p.getBoundingClientRect().height > 37; }).map((l) => l.line); p.textContent = old; return bad; })()`);
+  check('Mọi câu kinh vừa khung 2 dòng', overflow.length === 0, overflow.join(' / '));
+  await shot('7-doc-kinh');
+  await click('#btnSutra');
+  check('Tắt đọc kinh thì nhạc dừng', !(await js('App.audio.musicOn')));
+
+  // Hít thở
+  await click('#btnBreath');
+  await sleep(300);
+  const phases = [await js(`document.querySelector('#breathName').textContent`)];
+  for (let i = 0; i < 2; i++) {
+    await sleep(4000);
+    phases.push(await js(`document.querySelector('#breathName').textContent`));
+    if (i === 0) await shot('8-hit-tho');
+  }
+  check('Nhịp thở 4-4-4', phases.join() === 'Hít vào,Giữ hơi,Thở ra', phases.join(' → '));
+  await press('Escape');
+  check('Esc đóng hít thở', !(await js('App.breathing.on')));
+
+  // Cài đặt, nhạc riêng, ghim, tắt tiếng
+  await click('#btnSettings');
+  let audioFile = process.env.TEST_AUDIO;
+  if (!audioFile) {
+    audioFile = path.join(temp, 'Kinh Phật – Chú Đại Bi #1.wav');
+    makeWav(audioFile);
+  }
+  dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [audioFile] });
+  await click('#btnPickMusic');
+  await sleep(1200);
+  const position = await js('App.audio.player.currentTime');
+  check('Phát file nhạc tự chọn', position > 0.3, `${path.basename(audioFile)}, ${position.toFixed(2)} giây`);
+  await shot('9-cai-dat');
+  dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [path.join(temp, 'khong-co.mp3')] });
+  const known = errors.length;
+  await click('#btnPickMusic');
+  await sleep(800);
+  check('File hỏng: báo và quay về nhạc có sẵn', await js('App.audio.trackCount === 0 && App.audio.musicOn'));
+  errors.splice(known); // cảnh báo có chủ đích của bước trên
+  await click('#btnMusic');
+  await click('#btnSettingsClose');
+  await click('#btnPin');
+  check('Ghim trên cùng', win.isAlwaysOnTop());
+  await click('#btnMute');
+  check('Tắt tiếng', await js('App.audio.muted'));
+  web.send('audio:set-muted', false);
+  await sleep(100);
+  check('Bật tiếng từ menu khay', !(await js('App.audio.muted')));
+
+  // Mở lại: dữ liệu còn nguyên, bộ đếm sang ngày mới về 0
+  web.reload();
+  await new Promise((r) => web.once('did-finish-load', r));
+  await sleep(500);
+  check('Mở lại vẫn còn hương đang cháy', await js('App.incense.burning'));
+  check('Ngày mới, bộ đếm về 0', (await count()) === 0, await count());
+  await js(`(() => { const s = App.store.get('incense'); s.start -= s.duration - 400; App.store.set('incense', s); })()`);
+  web.reload();
+  await new Promise((r) => web.once('did-finish-load', r));
+  await sleep(1500);
+  check('Hương tàn, có nút thắp lại', await js(`document.querySelector('#incenseText').textContent === 'Hương đã tàn' && document.querySelector('#btnIncense span').textContent === 'Thắp lại'`));
+  await shot('10-huong-tan');
+
+  win.close();
+  await sleep(200);
+  check('Đóng cửa sổ = thu xuống khay', !win.isDestroyed() && !win.isVisible());
+  check('Không có lỗi/cảnh báo trong console', errors.length === 0, errors.join(' / '));
+}
+
+run()
+  .catch((error) => { failures++; console.error(error); })
+  .finally(() => {
+    console.log(failures ? `\n${failures} mục LỖI` : '\nTất cả đều đạt');
+    // Lưu ý: Electron giữ khóa file trong thư mục tạm tới khi thoát, nên để hệ điều hành tự dọn.
+    app.exit(failures ? 1 : 0);
+  });
