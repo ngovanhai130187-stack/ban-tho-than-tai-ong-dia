@@ -163,6 +163,10 @@ input[type=range]::-webkit-slider-thumb { appearance: none; width: 15px; height:
 .buttons { display: flex; gap: 8px; margin-top: 4px; }
 .buttons .small { padding: 7px 12px; }
 
+#musicStyles { margin: 4px 0 6px; }
+#musicName:empty { display: none; }
+.music:has(#musicName:empty) { display: none; }
+
 /* Hít thở */
 #breathing { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; align-content: center; gap: 12px; background: rgb(29 8 6 / .74); }
 .breath-wrap { width: 216px; height: 216px; position: relative; display: grid; place-items: center; }

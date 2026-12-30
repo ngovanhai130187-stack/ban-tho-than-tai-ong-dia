@@ -68,7 +68,7 @@ async function run() {
   // Âm thanh: dựng offline từng nhạc cụ, đo biên độ
   const peaks = await js(`(async () => {
     const out = {};
-    for (const [name, args] of [['woodblock', []], ['smallBell', []], ['bowl', []], ['ignite', []], ['crackle', []], ['pluck', [440]], ['pad', [[110, 146], 2]]]) {
+    for (const [name, args] of [['woodblock', []], ['smallBell', []], ['bowl', []], ['ignite', []], ['crackle', []], ['pluck', [440]], ['pad', [[110, 146], 2]], ['hum', [146, 1.5]], ['flute', [440, 1.5]]]) {
       const ctx = new OfflineAudioContext(1, 44100 * 2, 44100);
       App.synth[name](ctx, ctx.destination, 0.01, ...args);
       const data = (await ctx.startRendering()).getChannelData(0);
@@ -77,6 +77,23 @@ async function run() {
     return out;
   })()`);
   for (const [name, peak] of Object.entries(peaks)) check(`Âm ${name}`, peak > 0.01 && peak <= 1.35, `đỉnh ${peak}`);
+
+  // Cả bản tụng niệm: 8 câu, đủ phách, không vỡ tiếng, không khoảng lặng dài
+  const chant = await js(`(async () => {
+    const beats = App.chant.SCORE.every((p) => [p.voice, p.flute].every((l) => l.reduce((s, n) => s + n.beats, 0) === 16) && p.voice.every((n) => n.beats > 0));
+    const rate = 22050, ctx = new OfflineAudioContext(1, rate * 122, rate);
+    let t = 0;
+    for (let i = 0; i < 8; i++) t += App.chant.schedule(ctx, ctx.destination, t, i);
+    const d = (await ctx.startRendering()).getChannelData(0);
+    let peak = 0, quiet = 0;
+    for (let s = 0; s < Math.floor(t); s++) {
+      let sum = 0;
+      for (let i = s * rate; i < (s + 1) * rate; i++) { sum += d[i] * d[i]; peak = Math.max(peak, Math.abs(d[i])); }
+      if (Math.sqrt(sum / rate) < 0.01) quiet++;
+    }
+    return { beats, seconds: Math.round(t), peak: +peak.toFixed(2), quiet };
+  })()`);
+  check('Bản tụng niệm không lời', chant.beats && chant.peak > 0.15 && chant.peak < 1 && chant.quiet === 0, JSON.stringify(chant));
 
   // Gõ mõ
   await click('#moButton');
@@ -156,6 +173,10 @@ async function run() {
     audioFile = path.join(temp, 'Kinh Phật – Chú Đại Bi #1.wav');
     makeWav(audioFile);
   }
+  check('Mặc định là tụng niệm', (await js('App.audio.style')) === 'chant');
+  await shot('8b-chon-nhac');
+  await click('[data-style=calm]');
+  await click('[data-style=chant]');
   dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [audioFile] });
   await click('#btnPickMusic');
   await sleep(1200);

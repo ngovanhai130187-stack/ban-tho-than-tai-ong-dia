@@ -80,12 +80,16 @@
   }
 
   // ---- Nhạc nền ----
+  const styles = [...document.querySelectorAll('[data-style]')];
+  for (const b of styles) b.addEventListener('click', () => audio.setStyle(b.dataset.style));
   function paintMusic() {
     const { track, trackCount, musicOn } = audio;
     $('#btnMusic').textContent = musicOn ? 'Dừng nhạc' : 'Phát nhạc';
     $('#btnMusic').setAttribute('aria-pressed', String(musicOn));
-    $('#musicName').textContent = track ? track.name : 'Nhạc thiền có sẵn';
+    $('#musicName').textContent = track ? track.name : '';
     $('#musicName').title = track ? track.name : '';
+    for (const b of styles) b.setAttribute('aria-pressed', String(b.dataset.style === audio.style));
+    $('#musicStyles').hidden = trackCount > 0;
     $('#btnNextTrack').hidden = trackCount < 2;
     $('#btnClearTracks').hidden = trackCount === 0;
   }

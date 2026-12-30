@@ -44,13 +44,20 @@ App.audio = (() => {
     synth[voice](ctx, buses[bus], ctx.currentTime + 0.005, ...args);
   };
 
-  // ---- Nhạc nền tổng hợp: ngũ cung Rê, hợp âm trôi chậm, điểm vài nốt gảy ----
+  // ---- Nhạc nền tổng hợp. Kiểu 'calm': ngũ cung Rê, hợp âm trôi chậm, điểm vài nốt gảy ----
   const CHORDS = [[73.42, 110, 146.83], [98, 146.83, 196], [82.41, 123.47, 164.81], [110, 146.83, 220]];
   const SCALE = [293.66, 329.63, 392, 440, 493.88, 587.33];
+  let style = store.get('musicStyle', 'chant'); // 'chant': tụng niệm không lời, 'calm': tĩnh lặng
   const ambient = { timer: null, gain: null, nextPad: 0, nextPluck: 0, nextBowl: 0, step: 0 };
 
   function ambientTick() {
     const horizon = ctx.currentTime + 1.5;
+    if (style === 'chant') {
+      while (ambient.nextPad < horizon) {
+        ambient.nextPad += App.chant.schedule(ctx, ambient.gain, ambient.nextPad, ambient.step++);
+      }
+      return;
+    }
     while (ambient.nextPad < horizon) {
       synth.pad(ctx, ambient.gain, ambient.nextPad, CHORDS[ambient.step++ % CHORDS.length], 16);
       ambient.nextPad += 10;
@@ -72,6 +79,7 @@ App.audio = (() => {
     ambient.gain.gain.setValueAtTime(0, ctx.currentTime);
     ambient.gain.gain.linearRampToValueAtTime(1, ctx.currentTime + 2);
     ambient.gain.connect(buses.music);
+    ambient.step = 0;
     ambient.nextPad = ctx.currentTime + 0.05;
     ambient.nextPluck = ctx.currentTime + 4;
     ambient.nextBowl = ctx.currentTime + 1;
@@ -187,6 +195,17 @@ App.audio = (() => {
     startMusic,
     stopMusic,
     get musicOn() { return musicOn; },
+    get style() { return style; },
+    setStyle(value) {
+      if (value === style) return;
+      style = value;
+      store.set('musicStyle', value);
+      if (musicOn && !tracks.length) {
+        stopAmbient();
+        startAmbient();
+      }
+      onChange();
+    },
     get track() { return tracks[trackIndex] || null; },
     get trackCount() { return tracks.length; },
     get player() { return player; },

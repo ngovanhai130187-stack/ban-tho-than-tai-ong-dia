@@ -38,6 +38,7 @@ App.synth = (() => {
   function noise(ctx, dest, t, { filter = 'bandpass', freq, q = 1, peak, attack = 0.001, decay }) {
     const src = ctx.createBufferSource();
     src.buffer = noiseBuffer(ctx);
+    src.loop = true;
     const biquad = ctx.createBiquadFilter();
     biquad.type = filter;
     biquad.frequency.value = freq;
@@ -128,6 +129,76 @@ App.synth = (() => {
     tone(ctx, dest, t, { freq: freq * 2.003, peak: 0.03, attack: 0.008, decay: 1.3 });
   }
 
+  /** Bao âm cho nốt ngân: vào mềm, giữ đều, buông nhẹ. */
+  function sustained(ctx, dest, t, peak, attack, length) {
+    const g = ctx.createGain();
+    const release = Math.min(0.35, length * 0.4);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(peak, t + attack);
+    g.gain.linearRampToValueAtTime(peak * 0.75, t + Math.max(attack + 0.01, length - release));
+    g.gain.linearRampToValueAtTime(0, t + length + 0.12);
+    g.connect(dest);
+    return g;
+  }
+
+  function vibrato(ctx, params, t, length, rate, cents) {
+    const lfo = ctx.createOscillator();
+    const depth = ctx.createGain();
+    lfo.frequency.value = rate;
+    depth.gain.setValueAtTime(0, t);
+    depth.gain.linearRampToValueAtTime(cents, t + Math.min(1, length));
+    lfo.connect(depth);
+    for (const param of params) depth.connect(param);
+    lfo.start(t);
+    lfo.stop(t + length + 0.2);
+  }
+
+  /** Giọng ngân "ưm" trầm: ba giọng lệch nhẹ qua các dải cộng hưởng của khoang miệng. */
+  function hum(ctx, dest, t, freq, length) {
+    const out = sustained(ctx, dest, t, 0.2, 0.12, length);
+    const detunes = [];
+    const source = ctx.createGain();
+    for (const [center, q, level] of [[310, 1.2, 1], [620, 3, 0.45], [2300, 5, 0.05]]) {
+      const formant = ctx.createBiquadFilter();
+      formant.type = 'bandpass';
+      formant.frequency.value = center;
+      formant.Q.value = q;
+      const g = ctx.createGain();
+      g.gain.value = level;
+      source.connect(formant).connect(g).connect(out);
+    }
+    for (const cents of [-9, 0, 8]) {
+      const osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq * 0.975, t);
+      osc.frequency.exponentialRampToValueAtTime(freq, t + 0.13);
+      osc.detune.value = cents;
+      osc.connect(source);
+      osc.start(t);
+      osc.stop(t + length + 0.2);
+      detunes.push(osc.detune);
+    }
+    vibrato(ctx, detunes, t, length, 4.4, 9);
+  }
+
+  /** Sáo trúc: gần như âm đơn, chút hơi gió, rung chậm dần vào. */
+  function flute(ctx, dest, t, freq, length) {
+    const out = sustained(ctx, dest, t, 0.075, 0.16, length);
+    const detunes = [];
+    for (const [ratio, level] of [[1, 1], [2, 0.22], [3, 0.07]]) {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      g.gain.value = level;
+      osc.frequency.value = freq * ratio;
+      osc.connect(g).connect(out);
+      osc.start(t);
+      osc.stop(t + length + 0.2);
+      detunes.push(osc.detune);
+    }
+    vibrato(ctx, detunes, t, length, 5, 16);
+    noise(ctx, dest, t, { freq: freq * 2, q: 2, peak: 0.012, attack: 0.08, decay: Math.max(0.2, length * 0.8) });
+  }
+
   /** Đáp ứng xung của một gian phòng ấm. */
   function roomImpulse(ctx, seconds = 2.8) {
     const length = Math.floor(ctx.sampleRate * seconds);
@@ -143,5 +214,5 @@ App.synth = (() => {
     return buffer;
   }
 
-  return { woodblock, smallBell, bowl, ignite, crackle, pad, pluck, roomImpulse };
+  return { woodblock, smallBell, bowl, ignite, crackle, pad, pluck, hum, flute, roomImpulse };
 })();

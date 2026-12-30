@@ -20,8 +20,8 @@ npm run build
 
 Kết quả nằm trong `dist/`:
 
-- `BanThoThanTai-Setup-1.0.0.exe`: bộ cài đặt, tạo shortcut ngoài Desktop và Start Menu, gỡ được trong Settings của Windows.
-- `BanThoThanTai-1.0.0-portable.exe`: chạy ngay, không cần cài đặt.
+- `BanThoThanTai-Setup-1.1.0.exe`: bộ cài đặt, tạo shortcut ngoài Desktop và Start Menu, gỡ được trong Settings của Windows.
+- `BanThoThanTai-1.1.0-portable.exe`: chạy ngay, không cần cài đặt.
 
 Chỉ build một loại: `npm run build:setup` hoặc `npm run build:portable`.
 
@@ -53,6 +53,7 @@ thiếu chúng, bản mới không cài đè lên bản cũ được. Nếu khô
 | Đọc kinh / thư giãn | Nút **Đọc kinh**; bấm vào khung chữ để sang câu tiếp |
 | Hít thở 4-4-4 | Nút **Thở 4-4-4**; **Esc** để dừng |
 | Dâng lễ | Nút **Dâng lễ**: cà phê sữa đá, trà nóng, trái cây |
+| Nhạc nền | Trong **Cài đặt**: *Tụng niệm không lời* hoặc *Thiền tĩnh lặng*, hoặc chọn file .mp3 của bạn (ví dụ Chú Đại Bi) |
 | Âm lượng, nhạc riêng, độ trong suốt | Nút **Cài đặt** |
 | Ghim, tắt tiếng, thu xuống khay, thoát | Các nút trên thanh tiêu đề (kéo thanh này để di chuyển) |
 
