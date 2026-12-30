@@ -7,3 +7,4 @@ android/local.properties
 android/keystore.properties
 *.jks
 *.apk
+src/renderer/js/clip-data.js

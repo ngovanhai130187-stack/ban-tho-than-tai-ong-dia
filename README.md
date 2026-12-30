@@ -1,7 +1,7 @@
 # Bàn Thờ Thần Tài - Ông Địa Thư Giãn
 
 Ứng dụng nhỏ trên màn hình Windows giúp giảm căng thẳng: thắp hương, gõ mõ, đọc kinh, hít thở và dâng lễ.
-Chạy hoàn toàn offline: hình vẽ bằng SVG/Canvas, âm thanh tổng hợp bằng Web Audio, font chữ nhúng sẵn.
+Chạy offline, chỉ dùng mạng để xem và tải bản mới: hình vẽ bằng SVG/Canvas, âm thanh tổng hợp bằng Web Audio, font chữ nhúng sẵn.
 
 ## Chạy thử
 
@@ -20,14 +20,27 @@ npm run build
 
 Kết quả nằm trong `dist/`:
 
-- `BanThoThanTai-Setup-1.1.0.exe`: bộ cài đặt, tạo shortcut ngoài Desktop và Start Menu, gỡ được trong Settings của Windows.
-- `BanThoThanTai-1.1.0-portable.exe`: chạy ngay, không cần cài đặt.
+- `BanThoThanTai-Setup.exe`: bộ cài đặt, tạo shortcut ngoài Desktop và Start Menu, gỡ được trong Settings của Windows.
+- `BanThoThanTai-portable.exe`: chạy ngay, không cần cài đặt.
 
 Chỉ build một loại: `npm run build:setup` hoặc `npm run build:portable`.
 
 - Lần build đầu cần mạng để tải Electron và công cụ đóng gói.
 - File chưa có chữ ký số nên Windows SmartScreen có thể cảnh báo: chọn **More info → Run anyway**.
 - Mỗi lần mở, bản portable tự giải nén nên có thể mất vài giây.
+
+## Cập nhật
+
+Ứng dụng tự xem có bản mới không khi bạn mở nó và mỗi 12 giờ. Có thì nó báo; bấm **Cập nhật ngay** là tải và
+cài ngay trong ứng dụng, mọi lựa chọn giữ nguyên. Nguồn tải là trang Releases của kho này, nên kho cần để công khai.
+
+### Phát hành bản mới
+
+1. Tăng `version` trong `package.json` (dùng chung cho Windows và Android).
+2. Đẩy lên nhánh `main`. GitHub Actions tự kiểm thử, build và đăng lên Releases.
+
+Lần đầu cần thêm hai secret ở *Settings → Secrets and variables → Actions*: `ANDROID_KEYSTORE_BASE64`
+(file `.jks` mã hóa base64) và `ANDROID_KEYSTORE_PASSWORD`.
 
 ## Bản Android (.apk)
 
@@ -53,7 +66,7 @@ thiếu chúng, bản mới không cài đè lên bản cũ được. Nếu khô
 | Đọc kinh / thư giãn | Nút **Đọc kinh**; bấm vào khung chữ để sang câu tiếp |
 | Hít thở 4-4-4 | Nút **Thở 4-4-4**; **Esc** để dừng |
 | Dâng lễ | Nút **Dâng lễ**: cà phê sữa đá, trà nóng, trái cây |
-| Nhạc nền | Trong **Cài đặt**: *Tụng niệm không lời* hoặc *Thiền tĩnh lặng*, hoặc chọn file .mp3 của bạn (ví dụ Chú Đại Bi) |
+| Nhạc nền | Nút **♪** trên thanh tiêu đề để bật/tắt. Trong **Cài đặt**: *Tụng niệm*, *Tĩnh lặng*, hoặc chọn file .mp3 của bạn (ví dụ Chú Đại Bi) |
 | Âm lượng, nhạc riêng, độ trong suốt | Nút **Cài đặt** |
 | Ghim, tắt tiếng, thu xuống khay, thoát | Các nút trên thanh tiêu đề (kéo thanh này để di chuyển) |
 

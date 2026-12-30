@@ -81,11 +81,16 @@
 
   // ---- Nhạc nền ----
   const styles = [...document.querySelectorAll('[data-style]')];
+  document.querySelector('[data-style=clip]').hidden = !App.clip;
   for (const b of styles) b.addEventListener('click', () => audio.setStyle(b.dataset.style));
   function paintMusic() {
     const { track, trackCount, musicOn } = audio;
     $('#btnMusic').textContent = musicOn ? 'Dừng nhạc' : 'Phát nhạc';
     $('#btnMusic').setAttribute('aria-pressed', String(musicOn));
+    const toggle = $('#btnMusicToggle');
+    toggle.setAttribute('aria-pressed', String(musicOn));
+    toggle.title = musicOn ? 'Tắt nhạc' : 'Bật nhạc';
+    toggle.setAttribute('aria-label', toggle.title);
     $('#musicName').textContent = track ? track.name : '';
     $('#musicName').title = track ? track.name : '';
     for (const b of styles) b.setAttribute('aria-pressed', String(b.dataset.style === audio.style));
@@ -94,7 +99,9 @@
     $('#btnClearTracks').hidden = trackCount === 0;
   }
   audio.onMusicChange(paintMusic);
-  $('#btnMusic').addEventListener('click', () => (audio.musicOn ? audio.stopMusic() : audio.startMusic()));
+  for (const id of ['#btnMusic', '#btnMusicToggle']) {
+    $(id).addEventListener('click', () => (audio.musicOn ? audio.stopMusic() : audio.startMusic()));
+  }
   $('#btnNextTrack').addEventListener('click', () => audio.nextTrack());
   $('#btnClearTracks').addEventListener('click', () => audio.setTracks([]));
   $('#btnPickMusic').addEventListener('click', async () => {

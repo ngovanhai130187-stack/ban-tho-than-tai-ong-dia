@@ -23,12 +23,19 @@
 
   const noop = () => {};
   let onVisibility = noop;
+  let onUpdateState = noop;
   let resolvePick = null;
 
   window.desktop = {
     setPinned: noop, setOpacity: noop, hideToTray: noop, quit: noop, reportMuted: noop,
     onSetMuted: noop, onSetPinned: noop,
     onVisibility: (callback) => { onVisibility = callback; },
+    update: {
+      version: android.version(),
+      check: (quiet) => android.checkUpdate(quiet),
+      install: (version) => android.installUpdate(version),
+      onState: (callback) => { onUpdateState = callback; }
+    },
     pickMusic: () => new Promise((resolve) => {
       resolvePick?.([]);
       resolvePick = resolve;
@@ -42,6 +49,7 @@
       onVisibility(value);
       App.audio.setSuspended(!value);
     },
+    updateState(state) { onUpdateState(state); },
     musicPicked(tracks) {
       resolvePick?.(tracks);
       resolvePick = null;

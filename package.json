@@ -1,7 +1,7 @@
 {
   "name": "ban-tho-than-tai",
   "productName": "Bàn Thờ Thần Tài - Ông Địa Thư Giãn",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Bàn thờ Thần Tài - Ông Địa thư giãn ngay trên màn hình làm việc",
   "author": "Ban Tho Than Tai",
   "license": "MIT",
@@ -49,10 +49,10 @@
       "icon": "build/icon.ico"
     },
     "portable": {
-      "artifactName": "BanThoThanTai-${version}-portable.exe"
+      "artifactName": "BanThoThanTai-portable.exe"
     },
     "nsis": {
-      "artifactName": "BanThoThanTai-Setup-${version}.exe",
+      "artifactName": "BanThoThanTai-Setup.exe",
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,

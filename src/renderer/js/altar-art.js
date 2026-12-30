@@ -271,6 +271,7 @@ App.art = (() => {
     settings: icon('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
     pin: icon('<path d="M9 3h6l-1 6 4 4H6l4-4-1-6ZM12 13v8"/>'),
     sound: icon('<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500H4Z"/><path class="on" d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/>'),
+    music: icon('<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>'),
     tray: icon('<path d="M6 18h12"/>'),
     close: icon('<path d="m6.500 6.500 11 11m0-11-11 11"/>')
   };

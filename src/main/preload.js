@@ -10,6 +10,12 @@ contextBridge.exposeInMainWorld('desktop', {
   quit: () => ipcRenderer.send('app:quit'),
   reportMuted: (value) => ipcRenderer.send('audio:muted', Boolean(value)),
   pickMusic: () => ipcRenderer.invoke('music:pick'),
+  update: {
+    version: ipcRenderer.sendSync('app:version'),
+    check: (quiet) => ipcRenderer.send('update:check', Boolean(quiet)),
+    install: (version) => ipcRenderer.send('update:install', String(version)),
+    onState: (callback) => on('update:state', callback)
+  },
   onSetMuted: (callback) => on('audio:set-muted', callback),
   onSetPinned: (callback) => on('window:set-pinned', callback),
   onVisibility: (callback) => on('window:visibility', callback)

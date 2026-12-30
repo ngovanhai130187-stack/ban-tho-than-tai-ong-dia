@@ -3,6 +3,7 @@ const { app, BrowserWindow, Tray, Menu, ipcMain, dialog, nativeImage, screen } =
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
+const { createUpdater, current } = require('./updater.js');
 
 const APP_TITLE = 'Bàn Thờ Thần Tài - Ông Địa Thư Giãn';
 const BASE_WIDTH = 420;
@@ -144,6 +145,10 @@ function createWindow() {
 }
 
 function registerIpc() {
+  const updater = createUpdater((state) => win?.webContents.send('update:state', state));
+  ipcMain.on('app:version', (event) => { event.returnValue = current; });
+  ipcMain.on('update:check', (_event, quiet) => updater.check(quiet));
+  ipcMain.on('update:install', (_event, version) => updater.install(version));
   ipcMain.on('window:pin', (_event, value) => {
     pinned = value;
     win?.setAlwaysOnTop(value, 'floating');

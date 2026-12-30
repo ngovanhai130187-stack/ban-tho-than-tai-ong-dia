@@ -167,6 +167,19 @@ input[type=range]::-webkit-slider-thumb { appearance: none; width: 15px; height:
 #musicName:empty { display: none; }
 .music:has(#musicName:empty) { display: none; }
 
+/* Cập nhật */
+.version { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12px; color: #e8c998; }
+.small:disabled { opacity: .5; cursor: default; }
+#updateBanner {
+  position: absolute; left: 10px; right: 10px; top: 8px; z-index: 12; display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 5px 6px 5px 14px;
+  border-radius: 10px; border: 1px solid var(--gold); color: var(--cream); font-weight: 600;
+  background: linear-gradient(90deg, #a3281a calc(var(--done, 0) * 100%), #3a110b 0);
+}
+#updateText { flex: 1; font-size: 12.5px; line-height: 1.3; }
+#btnUpdate { background: var(--gold); color: var(--wood); }
+#btnUpdateLater { width: 32px; height: 32px; display: grid; place-items: center; }
+#btnUpdateLater svg { width: 16px; }
+
 /* Hít thở */
 #breathing { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; align-content: center; gap: 12px; background: rgb(29 8 6 / .74); }
 .breath-wrap { width: 216px; height: 216px; position: relative; display: grid; place-items: center; }

@@ -8,8 +8,24 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
+const http = require('node:http');
+const { createHash } = require('node:crypto');
+
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'bantho-'));
 process.env.BANTHO_USER_DATA = temp;
+// Trang Releases giả để thử cập nhật; lúc đầu chưa có bản nào.
+const fake = { version: null, body: Buffer.from('khong-phai-file-cai-dat'.repeat(5000)), badHash: false };
+const site = http.createServer((request, response) => {
+  if (request.url.endsWith('/latest') && fake.version) {
+    response.writeHead(302, { location: `/releases/tag/v${fake.version}` }).end();
+  } else if (request.url.endsWith('SHA256SUMS.txt')) {
+    const hash = fake.badHash ? '0'.repeat(64) : createHash('sha256').update(fake.body).digest('hex');
+    response.end(`${hash}  BanThoThanTai-Setup.exe\n`);
+  } else if (request.url.endsWith('.exe')) {
+    response.writeHead(200, { 'content-length': fake.body.length }).end(fake.body);
+  } else response.writeHead(404).end();
+}).listen(47831, '127.0.0.1');
+process.env.BANTHO_UPDATE_SITE = 'http://127.0.0.1:47831/releases';
 require('../src/main/main.js');
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -36,7 +52,7 @@ async function run() {
   while (!BrowserWindow.getAllWindows().length) await sleep(20);
   const win = BrowserWindow.getAllWindows()[0];
   const web = win.webContents;
-  web.on('console-message', (e) => { if (e.level === 'warning' || e.level === 'error') errors.push(e.message); });
+  web.on('console-message', (e) => { if ((e.level === 'warning' || e.level === 'error') && !e.message.includes('clip-data') && !e.sourceId?.includes('clip-data')) errors.push(e.message); });
   web.on('render-process-gone', (_e, d) => errors.push(`renderer: ${d.reason}`));
   if (web.isLoading() || !web.getURL()) await new Promise((r) => web.once('did-finish-load', r));
   await sleep(1200);
@@ -173,10 +189,16 @@ async function run() {
     audioFile = path.join(temp, 'Kinh Phật – Chú Đại Bi #1.wav');
     makeWav(audioFile);
   }
-  check('Mặc định là tụng niệm', (await js('App.audio.style')) === 'chant');
+  const hasClip = await js('Boolean(App.clip)');
+  check('Nhạc mặc định', (await js('App.audio.style')) === (hasClip ? 'clip' : 'chant'));
+  await click('#btnMusicToggle');
+  await sleep(700);
+  check('Nút ♪ bật nhạc', await js(`App.audio.musicOn && (!App.clip || App.audio.clipPlaying)`));
   await shot('8b-chon-nhac');
   await click('[data-style=calm]');
   await click('[data-style=chant]');
+  await click('#btnMusicToggle');
+  check('Nút ♪ tắt nhạc', !(await js('App.audio.musicOn')));
   dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [audioFile] });
   await click('#btnPickMusic');
   await sleep(1200);
@@ -198,6 +220,34 @@ async function run() {
   web.send('audio:set-muted', false);
   await sleep(100);
   check('Bật tiếng từ menu khay', !(await js('App.audio.muted')));
+
+  // Cập nhật phiên bản
+  const setup = path.join(app.getPath('temp'), 'BanThoThanTai-Setup-9.9.9.exe');
+  fs.rmSync(setup, { force: true });
+  const info = () => js(`document.querySelector('#versionText').textContent`);
+  await js('desktop.update.check(false)');
+  await sleep(500);
+  check('Không xem được bản mới: báo rõ', (await info()).startsWith('Chưa xem được bản mới'), await info());
+  fake.version = require('../package.json').version;
+  await js('desktop.update.check(false)');
+  await sleep(500);
+  check('Đang ở bản mới nhất', (await info()).endsWith('mới nhất'), await info());
+  fake.version = '9.9.9';
+  await js('desktop.update.check(false)');
+  await sleep(500);
+  check('Hiện thông báo có bản mới', await js(`!document.querySelector('#updateBanner').hidden`), await info());
+  await shot('9b-cap-nhat');
+  fake.badHash = true;
+  await click('#btnUpdate');
+  await sleep(1000);
+  check('Từ chối file tải về bị hỏng', !fs.existsSync(setup) && (await info()).startsWith('Chưa cập nhật được'));
+  fake.badHash = false;
+  await click('#btnUpdate');
+  await sleep(1000);
+  check('Tải bản mới, khớp mã kiểm tra', fs.existsSync(setup) && fs.readFileSync(setup).equals(fake.body));
+  check('File cài không chạy được: báo lại, không tự thoát', (await info()).startsWith('Chưa cập nhật được'));
+  fs.rmSync(setup, { force: true });
+  await click('#btnUpdateLater');
 
   // Mở lại: dữ liệu còn nguyên, bộ đếm sang ngày mới về 0
   web.reload();

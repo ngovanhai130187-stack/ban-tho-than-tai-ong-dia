@@ -36,6 +36,7 @@ public class MainActivity extends Activity {
     private static final int PICK_MUSIC = 1;
     private WebView web;
     private boolean foreground;
+    private Updater updater;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -53,6 +54,7 @@ public class MainActivity extends Activity {
         settings.setLoadWithOverviewMode(true);
         settings.setTextZoom(100);
 
+        updater = new Updater(this, update -> runOnUiThread(() -> run("window.mobile && mobile.updateState(" + update + ")")));
         web.addJavascriptInterface(new Bridge(), "AndroidApp");
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -105,6 +107,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        updater.close();
         web.resumeTimers();
         web.destroy();
         super.onDestroy();
@@ -175,6 +178,21 @@ public class MainActivity extends Activity {
 
     /** Các hàm giao diện gọi được qua window.AndroidApp. */
     private final class Bridge {
+        @JavascriptInterface
+        public String version() {
+            return BuildConfig.VERSION_NAME;
+        }
+
+        @JavascriptInterface
+        public void checkUpdate(boolean quiet) {
+            updater.check(quiet);
+        }
+
+        @JavascriptInterface
+        public void installUpdate(String version) {
+            updater.install(version);
+        }
+
         @JavascriptInterface
         public void pickMusic() {
             runOnUiThread(() -> {

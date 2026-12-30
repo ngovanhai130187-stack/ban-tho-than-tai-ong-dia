@@ -1,6 +1,10 @@
 plugins { id 'com.android.application' }
 
 // Khóa ký bản phát hành nằm ngoài git (keystore.properties). Không có thì dùng khóa debug của máy.
+// Số phiên bản lấy từ package.json để hai bản Windows và Android luôn khớp nhau.
+def appVersion = new groovy.json.JsonSlurper().parse(rootProject.file('../package.json'), 'UTF-8').version
+def (major, minor, patch) = appVersion.tokenize('.')*.toInteger()
+
 def keystoreFile = rootProject.file('keystore.properties')
 def keystore = new Properties()
 if (keystoreFile.exists()) keystoreFile.withInputStream { keystore.load(it) }
@@ -13,9 +17,11 @@ android {
         applicationId 'vn.thugian.banthothantai'
         minSdk 26
         targetSdk 35
-        versionCode 2
-        versionName '1.1.0'
+        versionCode major * 10000 + minor * 100 + patch
+        versionName appVersion
     }
+
+    buildFeatures { buildConfig true }
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

@@ -11,6 +11,7 @@
   <header id="titlebar">
     <h1>Bàn Thờ Thần Tài - Ông Địa</h1>
     <button id="btnPin" data-icon="pin" title="Ghim trên cùng" aria-label="Ghim trên cùng" aria-pressed="false"></button>
+    <button id="btnMusicToggle" data-icon="music" title="Bật nhạc" aria-label="Bật nhạc" aria-pressed="false"></button>
     <button id="btnMute" data-icon="sound" title="Tắt tiếng" aria-label="Tắt tiếng" aria-pressed="false"></button>
     <button id="btnTray" data-icon="tray" title="Thu xuống khay hệ thống" aria-label="Thu xuống khay hệ thống"></button>
     <button id="btnClose" data-icon="close" title="Thoát" aria-label="Thoát"></button>
@@ -27,6 +28,7 @@
       <p id="breathCycle"></p>
       <button id="btnBreathStop" class="small">Kết thúc</button>
     </section>
+    <div id="updateBanner" hidden><span id="updateText"></span><button id="btnUpdate" class="small">Cập nhật ngay</button><button id="btnUpdateLater" title="Để sau" aria-label="Để sau" data-icon="close"></button></div>
     <div id="toast" role="status"></div>
   </main>
 
@@ -66,19 +68,21 @@
     <label class="row"><span>Tiếng chuông</span><input type="range" min="0" max="100" data-volume="bell"><output></output></label>
     <label class="row"><span>Nhạc nền</span><input type="range" min="0" max="100" data-volume="music"><output></output></label>
     <h3>Nhạc nền</h3>
-    <div id="musicStyles" class="segmented"><button data-style="chant">Tụng niệm không lời</button><button data-style="calm">Thiền tĩnh lặng</button></div>
+    <div id="musicStyles" class="segmented"><button data-style="clip" hidden>Chú Đại Bi</button><button data-style="chant">Tụng niệm</button><button data-style="calm">Tĩnh lặng</button></div>
     <div class="music"><span id="musicName"></span><button id="btnNextTrack" class="small">Bài kế</button><button id="btnClearTracks" class="small">Bỏ file</button></div>
     <div class="buttons"><button id="btnMusic" class="small" aria-pressed="false"></button><button id="btnPickMusic" class="small">Chọn file .mp3 từ máy…</button></div>
     <h3>Bàn thờ</h3>
     <label class="row desktop-only"><span>Độ trong suốt</span><input id="opacity" type="range" min="50" max="100"><output id="opacityValue"></output></label>
     <div class="row"><span>Hương cháy</span><div class="segmented">
       <button data-minutes="5">5 phút</button><button data-minutes="15">15 phút</button><button data-minutes="30">30 phút</button></div></div>
+    <div class="version"><span id="versionText"></span><button id="btnCheckUpdate" class="small"></button></div>
   </section>
 
   <script src="js/mobile.js"></script>
   <script src="js/store.js"></script>
   <script src="js/synth.js"></script>
   <script src="js/chant.js"></script>
+  <script src="js/clip-data.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/altar-art.js"></script>
   <script src="js/boot.js"></script>
@@ -89,5 +93,6 @@
   <script src="js/breathing.js"></script>
   <script src="js/offering.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/update.js"></script>
 </body>
 </html>
