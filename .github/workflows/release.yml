@@ -59,8 +59,38 @@ jobs:
           name: android
           path: BanThoThanTai.apk
 
+  android-test:
+    needs: android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v6
+        with:
+          name: android
+      - name: Bật tăng tốc máy ảo
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: test/android-smoke.sh BanThoThanTai.apk
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: anh-man-hinh-android
+          path: android-man-hinh.png
+
   release:
-    needs: [windows, android]
+    needs: [windows, android, android-test]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
@@ -68,6 +98,7 @@ jobs:
       - uses: actions/download-artifact@v6
         with:
           path: files
+          pattern: '{windows,android}'
           merge-multiple: true
       - name: Đăng bản mới nếu số phiên bản chưa có
         env:
