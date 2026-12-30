@@ -270,6 +270,8 @@ async function run() {
     now = win.getBounds();
     check('Kéo góc trên trái: thu nhỏ', now.width < b.width - 35 && Math.abs(now.x + now.width - b.x - b.width) <= 1 && proportional(now) && await fits(), JSON.stringify([b, now]));
     for (const [name, x, y, dx, dy] of [['phải', 1, 0.5, 40, 0], ['dưới', 0.5, 1, 0, -40], ['trên', 0.5, 0, 0, -40]]) {
+      win.setPosition(250, 80); // tránh thanh taskbar che mép dưới
+      await sleep(200);
       b = win.getBounds();
       // Mép trên là tay nắm trong cửa sổ, các mép khác do Windows lo và nằm ngay ngoài cửa sổ
       const [px, py] = [b.x + b.width * x + (dx && 3), b.y + b.height * y + (dy && (y ? 3 : 2))];
