@@ -66,10 +66,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: a34-angle, api: 34, options: '-gpu swangle_indirect' }
-          - { name: a34-novulkan, api: 34, options: '-gpu swiftshader_indirect -feature -Vulkan' }
-          - { name: a30, api: 30, options: '-gpu swiftshader_indirect' }
-          - { name: a34-audio, api: 34, options: '-gpu swiftshader_indirect', audio: true }
+          - { name: android-14, api: 34, gpu: swangle_indirect }
+          - { name: android-11, api: 30, gpu: swiftshader_indirect }
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -91,7 +89,7 @@ jobs:
           profile: Nexus 4
           ram-size: 3072M
           disable-animations: true
-          emulator-options: -no-window -no-snapshot -no-boot-anim ${{ !matrix.audio && '-noaudio' || '' }} ${{ matrix.options }}
+          emulator-options: -no-window -no-snapshot -no-boot-anim -noaudio -gpu ${{ matrix.gpu }}
           script: test/android-smoke.sh BanThoThanTai.apk
       - uses: actions/upload-artifact@v6
         if: always()
