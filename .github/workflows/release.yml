@@ -62,6 +62,14 @@ jobs:
   android-test:
     needs: android
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: a34-angle, api: 34, options: '-gpu swangle_indirect' }
+          - { name: a34-novulkan, api: 34, options: '-gpu swiftshader_indirect -feature -Vulkan' }
+          - { name: a30, api: 30, options: '-gpu swiftshader_indirect' }
+          - { name: a34-audio, api: 34, options: '-gpu swiftshader_indirect', audio: true }
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -77,17 +85,18 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: Nexus 4
           ram-size: 3072M
           disable-animations: true
+          emulator-options: -no-window -no-snapshot -no-boot-anim ${{ !matrix.audio && '-noaudio' || '' }} ${{ matrix.options }}
           script: test/android-smoke.sh BanThoThanTai.apk
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: anh-man-hinh-android
+          name: anh-man-hinh-${{ matrix.name }}
           path: android-man-hinh.png
 
   release:
