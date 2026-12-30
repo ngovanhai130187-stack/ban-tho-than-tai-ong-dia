@@ -12,6 +12,7 @@ import android.provider.OpenableColumns;
 import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -57,6 +58,12 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return true; // ứng dụng một trang, không mở liên kết nào khác
+            }
+
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                recreate(); // hệ thống thu hồi bộ nhớ của trang: dựng lại thay vì để ứng dụng sập
+                return true;
             }
         });
 

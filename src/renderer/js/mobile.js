@@ -10,9 +10,13 @@
 
   // Giao diện thiết kế ở bề ngang 420px, cao tối thiểu 660px.
   const viewport = document.querySelector('meta[name=viewport]');
+  let currentWidth = 0;
   const fit = () => {
-    const ratio = window.innerWidth / window.innerHeight;
-    viewport.content = `width=${Math.max(420, Math.ceil(660 * ratio))}, user-scalable=no`;
+    if (!window.innerWidth || !window.innerHeight) return; // WebView chưa được xếp chỗ, chờ sự kiện resize
+    const width = Math.max(420, Math.round((660 * window.innerWidth) / window.innerHeight));
+    if (Math.abs(width - currentWidth) < 3) return; // đổi khung nhìn lại sinh ra resize: tránh lặp vô tận
+    currentWidth = width;
+    viewport.content = `width=${width}, user-scalable=no`;
   };
   fit();
   window.addEventListener('resize', fit);
