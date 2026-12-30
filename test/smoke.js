@@ -79,7 +79,7 @@ async function run() {
   };
   const count = () => js('App.mo.count');
   // Tay nắm phải nhận được chuột trên phần lớn diện tích, không bị nút khác che
-  check('Bốn tay nắm bấm được', await js(`[...document.querySelectorAll('[data-grip]')].every((g) => { const r = g.getBoundingClientRect(); return [.15, .5, .85].every((t) => document.elementFromPoint(r.x + r.width * t, r.y + r.height * t) === g); })`));
+  check('Tay nắm bấm được', await js(`[...document.querySelectorAll('[data-grip]')].every((g) => { const r = g.getBoundingClientRect(); return [.15, .5, .85].every((t) => document.elementFromPoint(r.x + r.width * t, r.y + r.height * t) === g); })`));
 
   check('Kích thước vùng hiển thị', (await js('innerWidth + "x" + innerHeight')) === '420x620', await js('innerWidth + "x" + innerHeight'));
   check('Đủ font tiếng Việt', await js(`document.fonts.load('600 14px "Be Vietnam Pro"', 'Ộễ').then((f) => f.length > 0)`));
@@ -269,12 +269,14 @@ async function run() {
     await drag(b.x + 6, b.y + 6, b.x + 56, b.y + 80);
     now = win.getBounds();
     check('Kéo góc trên trái: thu nhỏ', now.width < b.width - 35 && Math.abs(now.x + now.width - b.x - b.width) <= 1 && proportional(now) && await fits(), JSON.stringify([b, now]));
-    for (const [name, x, y, dx, dy] of [['phải', 1, 0.5, 40, 0], ['trên', 0.5, 0, 0, -40]]) { // vùng kéo của Windows nằm ngay ngoài mép
+    for (const [name, x, y, dx, dy] of [['phải', 1, 0.5, 40, 0], ['dưới', 0.5, 1, 0, -40], ['trên', 0.5, 0, 0, -40]]) {
       b = win.getBounds();
-      const [px, py] = [b.x + b.width * x + (dx && 3), b.y + b.height * y - (dy && 3)];
+      // Mép trên là tay nắm trong cửa sổ, các mép khác do Windows lo và nằm ngay ngoài cửa sổ
+      const [px, py] = [b.x + b.width * x + (dx && 3), b.y + b.height * y + (dy && (y ? 3 : 2))];
       await drag(px, py, px + dx, py + dy);
       now = win.getBounds();
-      check(`Kéo mép ${name} của Windows`, now.width > b.width + 20 && proportional(now) && await fits(), JSON.stringify([b, now]));
+      const wanted = name === 'dưới' ? b.height - 40 : name === 'trên' ? b.height + 40 : (b.width + 40) * 620 / 420;
+      check(`Kéo mép ${name}`, Math.abs(now.height - wanted) <= 6 && proportional(now) && await fits(), JSON.stringify([b, now]));
     }
     b = win.getBounds();
     await drag(b.x + 60, b.y + 15, b.x + 60 - b.x + 12, b.y + 15 - b.y + 14);

@@ -26,19 +26,12 @@ function resized(bounds, scale, area) {
   };
 }
 
-/** Kéo một góc đi (dx, dy). */
-function dragged(bounds, corner, dx, dy, area) {
-  const width = bounds.width + (corner.endsWith('left') ? -dx : dx);
-  const height = bounds.height + (corner.startsWith('top') ? -dy : dy);
-  return stretched(bounds, corner, { width, height }, area);
-}
-
-/** Đổi cỡ khi kéo mép hoặc góc (edge) tới cỡ mong muốn: giữ đúng tỷ lệ, phía đối diện đứng yên. */
-function stretched(bounds, edge, wanted, area) {
+/** Kéo một mép hoặc góc (edge) đi (dx, dy): giữ đúng tỷ lệ, phía đối diện đứng yên. */
+function dragged(bounds, edge, dx, dy, area) {
   const left = edge.endsWith('left');
   const top = edge.startsWith('top');
-  const byWidth = wanted.width / BASE.width;
-  const byHeight = wanted.height / BASE.height;
+  const byWidth = (bounds.width + (left ? -dx : dx)) / BASE.width;
+  const byHeight = (bounds.height + (top ? -dy : dy)) / BASE.height;
   const scale = { left: byWidth, right: byWidth, top: byHeight, bottom: byHeight }[edge] ?? Math.max(byWidth, byHeight);
   const size = sizeAt(clamp(scale, MIN_SCALE, maxScale(area)));
   return {
@@ -67,4 +60,4 @@ function cornered(bounds, corner, area) {
   };
 }
 
-module.exports = { BASE, MIN_SCALE, MAX_SCALE, clamp, maxScale, sizeAt, resized, dragged, stretched, snapped, cornered };
+module.exports = { BASE, MIN_SCALE, MAX_SCALE, clamp, maxScale, sizeAt, resized, dragged, snapped, cornered };

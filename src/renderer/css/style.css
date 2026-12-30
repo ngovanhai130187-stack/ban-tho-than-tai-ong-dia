@@ -172,6 +172,7 @@ input[type=range]::-webkit-slider-thumb { appearance: none; width: 15px; height:
 /* Tay nắm ở bốn góc để đổi cỡ */
 .grip { position: absolute; width: 14px; height: 14px; z-index: 51; -webkit-app-region: no-drag; touch-action: none; }
 .grip[data-grip^=top] { top: 0; width: 9px; height: 9px; }
+.grip[data-grip=top] { left: 9px; right: 9px; width: auto; height: 4px; cursor: ns-resize; }
 .grip[data-grip^=bottom] { bottom: 0; }
 .grip[data-grip$=left] { left: 0; }
 .grip[data-grip$=right] { right: 0; }

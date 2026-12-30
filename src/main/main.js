@@ -78,6 +78,17 @@ const workArea = () => screen.getDisplayMatching(win.getBounds()).workArea;
 const setSize = (percent) => win?.setBounds(geometry.resized(win.getBounds(), percent / 100, workArea()));
 const moveToCorner = (corner) => win?.setBounds(geometry.cornered(win.getBounds(), corner, workArea()));
 
+// Đang kéo mép hoặc góc nào để đổi cỡ, tính từ chỗ con trỏ lúc bắt đầu.
+let grip = null;
+function startGrip(edge) {
+  if (win) grip = { edge, bounds: win.getBounds(), from: screen.getCursorScreenPoint(), area: workArea() };
+}
+function moveGrip() {
+  if (!win || !grip) return;
+  const { x, y } = screen.getCursorScreenPoint();
+  win.setBounds(geometry.dragged(grip.bounds, grip.edge, x - grip.from.x, y - grip.from.y, grip.area));
+}
+
 function showWindow() {
   if (!win) return;
   win.show();
@@ -140,10 +151,12 @@ function createWindow() {
   win.setBounds(bounds); // Windows có thể trừ hao phần khung khi tạo cửa sổ
   if (process.platform === 'win32') {
     // setAspectRatio trên Windows tính lẫn phần khung ẩn nên lệch 16px; tự giữ tỷ lệ khi kéo mép.
-    win.on('will-resize', (event, wanted, { edge }) => {
+    win.on('will-resize', (event, _bounds, { edge }) => {
       event.preventDefault();
-      win.setBounds(geometry.stretched(win.getBounds(), edge, wanted, workArea()));
+      if (grip?.edge !== edge) startGrip(edge);
+      moveGrip();
     });
+    win.on('resized', () => { grip = null; });
   } else {
     win.setAspectRatio(geometry.BASE.width / geometry.BASE.height);
   }
@@ -204,17 +217,11 @@ function registerIpc() {
   ipcMain.on('window:corner', (_event, corner) => {
     if (CORNERS.some(([, name]) => name === corner)) moveToCorner(corner);
   });
-  let grip = null;
-  ipcMain.on('window:grip', (_event, corner) => { // tên góc khi bắt đầu kéo, null khi thả
-    grip = win && CORNERS.some(([, name]) => name === corner)
-      ? { corner, bounds: win.getBounds(), from: screen.getCursorScreenPoint(), area: workArea() }
-      : null;
+  ipcMain.on('window:grip', (_event, edge) => { // tên góc hoặc mép khi bắt đầu kéo, null khi thả
+    if (edge === 'top' || CORNERS.some(([, name]) => name === edge)) startGrip(edge);
+    else grip = null;
   });
-  ipcMain.on('window:grip-move', () => {
-    if (!win || !grip) return;
-    const { x, y } = screen.getCursorScreenPoint();
-    win.setBounds(geometry.dragged(grip.bounds, grip.corner, x - grip.from.x, y - grip.from.y, grip.area));
-  });
+  ipcMain.on('window:grip-move', moveGrip);
   ipcMain.on('window:hide', () => win?.hide());
   ipcMain.on('app:quit', () => app.quit());
   ipcMain.on('audio:muted', (_event, value) => {
