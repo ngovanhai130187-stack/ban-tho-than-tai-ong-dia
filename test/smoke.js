@@ -259,9 +259,19 @@ async function run() {
     win.setPosition(200, 100);
     await sleep(300);
     let b = win.getBounds();
-    await drag(b.x + b.width - 3, b.y + b.height - 3, b.x + b.width + 60, b.y + b.height + 88);
-    const grown = win.getBounds();
-    check('Kéo góc bằng chuột: phóng to, đúng tỷ lệ', grown.width > b.width + 30 && Math.abs(grown.width / grown.height - 420 / 620) < 0.01 && await fits(), JSON.stringify([b, grown]));
+    const proportional = (r) => Math.abs(r.width / r.height - 420 / 620) < 0.01;
+    await drag(b.x + b.width - 7, b.y + b.height - 7, b.x + b.width + 60, b.y + b.height + 92);
+    let now = win.getBounds();
+    check('Kéo góc dưới phải: phóng to, góc đối diện đứng yên', now.width > b.width + 50 && now.x === b.x && now.y === b.y && proportional(now) && await fits(), JSON.stringify([b, now]));
+    b = now;
+    await drag(b.x + 6, b.y + 6, b.x + 56, b.y + 80);
+    now = win.getBounds();
+    check('Kéo góc trên trái: thu nhỏ', now.width < b.width - 35 && Math.abs(now.x + now.width - b.x - b.width) <= 1 && proportional(now) && await fits(), JSON.stringify([b, now]));
+    for (const inset of [1, 4, -3]) { // chỉ để biết mép nào của Windows kéo được
+      b = win.getBounds();
+      await drag(b.x + b.width - inset, b.y + b.height / 2, b.x + b.width - inset + 30, b.y + b.height / 2);
+      console.log(`      mép phải, cách ${inset}px: ${b.width} -> ${win.getBounds().width}`);
+    }
     b = win.getBounds();
     await drag(b.x + 60, b.y + 15, b.x + 60 - b.x + 12, b.y + 15 - b.y + 14);
     check('Kéo thả gần góc: tự hút sát góc', win.getBounds().x === 0 && win.getBounds().y === 0 && win.getBounds().width === b.width, JSON.stringify(win.getBounds()));

@@ -27,7 +27,7 @@
   let resolvePick = null;
 
   window.desktop = {
-    setPinned: noop, setOpacity: noop, setSize: noop, moveToCorner: noop, onSize: noop, hideToTray: noop, quit: noop, reportMuted: noop,
+    setPinned: noop, setOpacity: noop, setSize: noop, moveToCorner: noop, onSize: noop, grip: noop, gripMove: noop, hideToTray: noop, quit: noop, reportMuted: noop,
     onSetMuted: noop, onSetPinned: noop,
     onVisibility: (callback) => { onVisibility = callback; },
     update: {

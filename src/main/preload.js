@@ -8,6 +8,8 @@ contextBridge.exposeInMainWorld('desktop', {
   setOpacity: (value) => ipcRenderer.send('window:opacity', Number(value)),
   setSize: (percent) => ipcRenderer.send('window:size', Number(percent)),
   moveToCorner: (corner) => ipcRenderer.send('window:corner', String(corner)),
+  grip: (corner) => ipcRenderer.send('window:grip', corner),
+  gripMove: () => ipcRenderer.send('window:grip-move'),
   onSize: (callback) => on('window:size', callback),
   hideToTray: () => ipcRenderer.send('window:hide'),
   quit: () => ipcRenderer.send('app:quit'),

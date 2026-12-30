@@ -60,6 +60,23 @@
 
   for (const b of document.querySelectorAll('[data-size]')) b.addEventListener('click', () => desktop.setSize(b.dataset.size));
   for (const b of document.querySelectorAll('[data-corner]')) b.addEventListener('click', () => desktop.moveToCorner(b.dataset.corner));
+  for (const grip of document.querySelectorAll('[data-grip]')) {
+    let waiting = false;
+    grip.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0) return;
+      grip.setPointerCapture(event.pointerId);
+      desktop.grip(grip.dataset.grip);
+    });
+    grip.addEventListener('pointermove', (event) => {
+      if (waiting || !grip.hasPointerCapture(event.pointerId)) return;
+      waiting = true; // mỗi khung hình đổi cỡ nhiều nhất một lần
+      requestAnimationFrame(() => {
+        waiting = false;
+        desktop.gripMove();
+      });
+    });
+    grip.addEventListener('lostpointercapture', () => desktop.grip(null));
+  }
   desktop.onSize((percent) => {
     for (const b of document.querySelectorAll('[data-size]')) b.setAttribute('aria-pressed', String(Math.abs(b.dataset.size - percent) <= 1));
   });

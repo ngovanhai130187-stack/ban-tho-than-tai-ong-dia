@@ -26,6 +26,19 @@ function resized(bounds, scale, area) {
   };
 }
 
+/** Kéo một góc đi (dx, dy): giữ đúng tỷ lệ, góc đối diện đứng yên. */
+function dragged(bounds, corner, dx, dy, area) {
+  const left = corner.endsWith('left');
+  const top = corner.startsWith('top');
+  const scale = Math.max((bounds.width + (left ? -dx : dx)) / BASE.width, (bounds.height + (top ? -dy : dy)) / BASE.height);
+  const size = sizeAt(clamp(scale, MIN_SCALE, maxScale(area)));
+  return {
+    x: left ? bounds.x + bounds.width - size.width : bounds.x,
+    y: top ? bounds.y + bounds.height - size.height : bounds.y,
+    ...size
+  };
+}
+
 /** Hút sát mép hoặc góc khi được thả gần đó. */
 function snapped(bounds, area) {
   const near = (start, length, from, span) => {
@@ -45,4 +58,4 @@ function cornered(bounds, corner, area) {
   };
 }
 
-module.exports = { BASE, MIN_SCALE, MAX_SCALE, clamp, maxScale, sizeAt, resized, snapped, cornered };
+module.exports = { BASE, MIN_SCALE, MAX_SCALE, clamp, maxScale, sizeAt, resized, dragged, snapped, cornered };

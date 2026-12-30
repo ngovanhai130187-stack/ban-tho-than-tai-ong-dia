@@ -112,13 +112,13 @@ function createTray() {
 }
 
 function createWindow() {
+  const bounds = initialBounds();
   win = new BrowserWindow({
-    ...initialBounds(),
+    ...bounds,
     minWidth: geometry.sizeAt(geometry.MIN_SCALE).width,
     minHeight: geometry.sizeAt(geometry.MIN_SCALE).height,
     maxWidth: geometry.sizeAt(geometry.MAX_SCALE).width,
     maxHeight: geometry.sizeAt(geometry.MAX_SCALE).height,
-    useContentSize: true,
     frame: false,
     resizable: true,
     maximizable: false,
@@ -137,6 +137,7 @@ function createWindow() {
     }
   });
 
+  win.setBounds(bounds); // Windows có thể trừ hao phần khung khi tạo cửa sổ
   win.setAspectRatio(geometry.BASE.width / geometry.BASE.height);
   win.webContents.on('did-finish-load', applyScale);
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -194,6 +195,17 @@ function registerIpc() {
   });
   ipcMain.on('window:corner', (_event, corner) => {
     if (CORNERS.some(([, name]) => name === corner)) moveToCorner(corner);
+  });
+  let grip = null;
+  ipcMain.on('window:grip', (_event, corner) => { // tên góc khi bắt đầu kéo, null khi thả
+    grip = win && CORNERS.some(([, name]) => name === corner)
+      ? { corner, bounds: win.getBounds(), from: screen.getCursorScreenPoint(), area: workArea() }
+      : null;
+  });
+  ipcMain.on('window:grip-move', () => {
+    if (!win || !grip) return;
+    const { x, y } = screen.getCursorScreenPoint();
+    win.setBounds(geometry.dragged(grip.bounds, grip.corner, x - grip.from.x, y - grip.from.y, grip.area));
   });
   ipcMain.on('window:hide', () => win?.hide());
   ipcMain.on('app:quit', () => app.quit());
