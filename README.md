@@ -29,6 +29,21 @@ Chỉ build một loại: `npm run build:setup` hoặc `npm run build:portable`.
 - File chưa có chữ ký số nên Windows SmartScreen có thể cảnh báo: chọn **More info → Run anyway**.
 - Mỗi lần mở, bản portable tự giải nén nên có thể mất vài giây.
 
+## Bản Android (.apk)
+
+Cần JDK 17+, Android SDK (platform 35, build-tools 35) và Gradle 8.13+.
+
+```bash
+cd android
+gradle assembleRelease
+```
+
+Kết quả: `android/app/build/outputs/apk/release/app-release.apk`. Hỗ trợ Android 8.0 trở lên.
+Chép vào điện thoại, mở file và cho phép "Cài ứng dụng không rõ nguồn gốc".
+
+Khóa ký nằm ở `android/keystore.properties` và file `.jks`, không đưa lên git. Hãy cất giữ hai file này:
+thiếu chúng, bản mới không cài đè lên bản cũ được. Nếu không có, bản build dùng khóa debug của máy.
+
 ## Cách dùng
 
 | Thao tác | Cách làm |
@@ -48,6 +63,7 @@ Bộ đếm, cài đặt và vị trí cửa sổ được lưu trong `%APPDATA%
 
 ```
 src/main/       cửa sổ, khay hệ thống, chọn file nhạc
+android/        vỏ Android (WebView), dùng chung src/renderer
 src/renderer/   giao diện: index.html, css/, fonts/, js/
 build/          biểu tượng ứng dụng
 scripts/        vẽ lại biểu tượng (npm run icons)

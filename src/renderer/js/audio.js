@@ -9,6 +9,7 @@ App.audio = (() => {
   let master = null;
   const buses = {};
   let muted = store.get('muted', false);
+  let suspended = false;
 
   function ensure() {
     if (!ctx) {
@@ -34,7 +35,7 @@ App.audio = (() => {
         buses[name] = bus;
       }
     }
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state === 'suspended' && !suspended) ctx.resume();
     return ctx;
   }
 
@@ -173,6 +174,14 @@ App.audio = (() => {
       store.set('muted', value);
       if (ctx) master.gain.setTargetAtTime(value ? 0 : 1, ctx.currentTime, 0.03);
       applyPlayerVolume();
+    },
+
+    /** Tạm lặng toàn bộ khi ứng dụng điện thoại xuống nền, trở lại thì phát tiếp. */
+    setSuspended(value) {
+      suspended = value;
+      if (ctx) value ? ctx.suspend() : ctx.resume();
+      if (value) player.pause();
+      else if (musicOn && tracks.length) player.play().catch(() => {});
     },
 
     startMusic,

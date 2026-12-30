@@ -1,0 +1,44 @@
+plugins { id 'com.android.application' }
+
+// Khóa ký bản phát hành nằm ngoài git (keystore.properties). Không có thì dùng khóa debug của máy.
+def keystoreFile = rootProject.file('keystore.properties')
+def keystore = new Properties()
+if (keystoreFile.exists()) keystoreFile.withInputStream { keystore.load(it) }
+
+android {
+    namespace 'vn.thugian.banthothantai'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'vn.thugian.banthothantai'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    // Dùng chung giao diện với bản Windows: src/renderer được đóng thẳng vào APK.
+    sourceSets.main.assets.srcDirs = ['../../src/renderer']
+
+    signingConfigs {
+        if (keystoreFile.exists()) {
+            release {
+                storeFile rootProject.file(keystore['storeFile'])
+                storePassword keystore['storePassword']
+                keyAlias keystore['keyAlias']
+                keyPassword keystore['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig keystoreFile.exists() ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+}

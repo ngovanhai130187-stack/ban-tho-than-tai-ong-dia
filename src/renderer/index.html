@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src file:">
+  <meta name="viewport" content="width=420">
   <title>Bàn Thờ Thần Tài - Ông Địa Thư Giãn</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -68,11 +69,12 @@
     <div class="music"><span id="musicName"></span><button id="btnNextTrack" class="small">Bài kế</button><button id="btnClearTracks" class="small">Bỏ file</button></div>
     <div class="buttons"><button id="btnMusic" class="small" aria-pressed="false"></button><button id="btnPickMusic" class="small">Chọn file .mp3 từ máy…</button></div>
     <h3>Bàn thờ</h3>
-    <label class="row"><span>Độ trong suốt</span><input id="opacity" type="range" min="50" max="100"><output id="opacityValue"></output></label>
+    <label class="row desktop-only"><span>Độ trong suốt</span><input id="opacity" type="range" min="50" max="100"><output id="opacityValue"></output></label>
     <div class="row"><span>Hương cháy</span><div class="segmented">
       <button data-minutes="5">5 phút</button><button data-minutes="15">15 phút</button><button data-minutes="30">30 phút</button></div></div>
   </section>
 
+  <script src="js/mobile.js"></script>
   <script src="js/store.js"></script>
   <script src="js/synth.js"></script>
   <script src="js/audio.js"></script>
