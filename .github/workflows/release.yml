@@ -80,7 +80,8 @@ jobs:
           api-level: 34
           target: google_apis
           arch: x86_64
-          profile: pixel_6
+          profile: Nexus 4
+          ram-size: 3072M
           disable-animations: true
           script: test/android-smoke.sh BanThoThanTai.apk
       - uses: actions/upload-artifact@v6

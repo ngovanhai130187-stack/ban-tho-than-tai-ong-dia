@@ -53,4 +53,4 @@ async function main() {
 }
 
 main().catch((error) => { console.error(error); process.exit(1); });
-setTimeout(() => { console.error('LỖI  Quá thời gian chờ'); process.exit(1); }, 90000);
+setTimeout(() => { console.error('LỖI  Quá thời gian chờ'); process.exit(1); }, 150000);
