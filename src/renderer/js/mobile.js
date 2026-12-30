@@ -43,32 +43,35 @@
     })
   };
 
-  // Vỏ Android gọi các hàm này.
-  window.mobile = {
-    setForeground(value) {
-      onVisibility(value);
-      App.audio.setSuspended(!value);
-    },
-    updateState(state) { onUpdateState(state); },
-    musicPicked(tracks) {
-      resolvePick?.(tracks);
-      resolvePick = null;
-    },
-    /** Trả về true nếu nút Back vừa đóng một bảng đang mở. */
-    back() {
-      const open = !document.querySelector('#settings').hidden || !document.querySelector('#offerMenu').hidden || App.breathing.on;
-      if (open) window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-      return open;
-    }
-  };
+  // Chờ mọi file nạp xong: trên máy chậm, vỏ Android có thể gọi vào khi App chưa sẵn sàng.
+  document.addEventListener('DOMContentLoaded', () => {
+    // Vỏ Android gọi các hàm này.
+    window.mobile = {
+      setForeground(value) {
+        onVisibility(value);
+        App.audio.setSuspended(!value);
+      },
+      updateState(state) { onUpdateState(state); },
+      musicPicked(tracks) {
+        resolvePick?.(tracks);
+        resolvePick = null;
+      },
+      /** Trả về true nếu nút Back vừa đóng một bảng đang mở. */
+      back() {
+        const open = !document.querySelector('#settings').hidden || !document.querySelector('#offerMenu').hidden || App.breathing.on;
+        if (open) window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        return open;
+      }
+    };
 
-  // Giữ màn hình sáng khi đang gõ mõ tự động, nghe nhạc hoặc hít thở.
-  let awake = false;
-  setInterval(() => {
-    const wanted = App.mo.auto || App.audio.musicOn || App.breathing.on;
-    if (wanted !== awake) {
-      awake = wanted;
-      android.setKeepAwake(awake);
-    }
-  }, 1000);
+    // Giữ màn hình sáng khi đang gõ mõ tự động, nghe nhạc hoặc hít thở.
+    let awake = false;
+    setInterval(() => {
+      const wanted = App.mo.auto || App.audio.musicOn || App.breathing.on;
+      if (wanted !== awake) {
+        awake = wanted;
+        android.setKeepAwake(awake);
+      }
+    }, 1000);
+  });
 })();
