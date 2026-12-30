@@ -81,7 +81,6 @@
 
   // ---- Nhạc nền ----
   const styles = [...document.querySelectorAll('[data-style]')];
-  document.querySelector('[data-style=clip]').hidden = !App.clip;
   for (const b of styles) b.addEventListener('click', () => audio.setStyle(b.dataset.style));
   function paintMusic() {
     const { track, trackCount, musicOn } = audio;

@@ -47,8 +47,8 @@ App.audio = (() => {
   // ---- Nhạc nền tổng hợp. Kiểu 'calm': ngũ cung Rê, hợp âm trôi chậm, điểm vài nốt gảy ----
   const CHORDS = [[73.42, 110, 146.83], [98, 146.83, 196], [82.41, 123.47, 164.81], [110, 146.83, 220]];
   const SCALE = [293.66, 329.63, 392, 440, 493.88, 587.33];
-  let style = store.get('musicStyle', App.clip ? 'clip' : 'chant'); // 'clip': đoạn nhạc đóng kèm, 'chant': tụng niệm không lời, 'calm': tĩnh lặng
-  if (style === 'clip' && !App.clip) style = 'chant';
+  let style = store.get('musicStyle', 'chant'); // 'chant': tụng niệm không lời, 'calm': tĩnh lặng
+  if (!['chant', 'calm'].includes(style)) style = 'chant';
   const ambient = { timer: null, gain: null, nextPad: 0, nextPluck: 0, nextBowl: 0, step: 0 };
 
   function ambientTick() {
@@ -73,19 +73,6 @@ App.audio = (() => {
     }
   }
 
-  /** Phát lặp liền mạch đoạn nhạc đóng kèm (dữ liệu base64 trong clip-data.js). */
-  let clipBuffer = null;
-  async function playClip(gain) {
-    if (!clipBuffer) {
-      const bytes = Uint8Array.from(atob(App.clip), (c) => c.charCodeAt(0));
-      clipBuffer = await ctx.decodeAudioData(bytes.buffer);
-    }
-    if (ambient.gain !== gain || !ambient.timer) return; // đã tắt hoặc đổi nhạc trong lúc giải mã
-    ambient.source = new AudioBufferSourceNode(ctx, { buffer: clipBuffer, loop: true });
-    ambient.source.connect(gain);
-    ambient.source.start();
-  }
-
   function startAmbient() {
     if (ambient.timer) return;
     ensure();
@@ -97,14 +84,6 @@ App.audio = (() => {
     ambient.nextPad = ctx.currentTime + 0.05;
     ambient.nextPluck = ctx.currentTime + 4;
     ambient.nextBowl = ctx.currentTime + 1;
-    if (style === 'clip') {
-      ambient.timer = -1;
-      playClip(ambient.gain).catch((error) => {
-        console.warn('Không giải mã được đoạn nhạc:', error);
-        stopAmbient();
-      });
-      return;
-    }
     ambientTick();
     ambient.timer = setInterval(ambientTick, 500);
   }
@@ -116,12 +95,7 @@ App.audio = (() => {
     const old = ambient.gain;
     old.gain.cancelScheduledValues(ctx.currentTime);
     old.gain.setTargetAtTime(0, ctx.currentTime, 0.5);
-    const source = ambient.source;
-    ambient.source = null;
-    setTimeout(() => {
-      source?.stop();
-      old.disconnect();
-    }, 4000);
+    setTimeout(() => old.disconnect(), 4000);
   }
 
   // ---- File nhạc của người dùng ----
@@ -223,7 +197,6 @@ App.audio = (() => {
     stopMusic,
     get musicOn() { return musicOn; },
     get style() { return style; },
-    get clipPlaying() { return Boolean(ambient.source); },
     setStyle(value) {
       if (value === style) return;
       style = value;

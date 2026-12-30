@@ -52,7 +52,7 @@ async function run() {
   while (!BrowserWindow.getAllWindows().length) await sleep(20);
   const win = BrowserWindow.getAllWindows()[0];
   const web = win.webContents;
-  web.on('console-message', (e) => { if ((e.level === 'warning' || e.level === 'error') && !e.message.includes('clip-data') && !e.sourceId?.includes('clip-data')) errors.push(e.message); });
+  web.on('console-message', (e) => { if (e.level === 'warning' || e.level === 'error') errors.push(e.message); });
   web.on('render-process-gone', (_e, d) => errors.push(`renderer: ${d.reason}`));
   if (web.isLoading() || !web.getURL()) await new Promise((r) => web.once('did-finish-load', r));
   await sleep(1200);
@@ -189,11 +189,10 @@ async function run() {
     audioFile = path.join(temp, 'Kinh Phật – Chú Đại Bi #1.wav');
     makeWav(audioFile);
   }
-  const hasClip = await js('Boolean(App.clip)');
-  check('Nhạc mặc định', (await js('App.audio.style')) === (hasClip ? 'clip' : 'chant'));
+  check('Nhạc mặc định', (await js('App.audio.style')) === 'chant');
   await click('#btnMusicToggle');
   await sleep(700);
-  check('Nút ♪ bật nhạc', await js(`App.audio.musicOn && (!App.clip || App.audio.clipPlaying)`));
+  check('Nút ♪ bật nhạc', await js('App.audio.musicOn'));
   await shot('8b-chon-nhac');
   await click('[data-style=calm]');
   await click('[data-style=chant]');
