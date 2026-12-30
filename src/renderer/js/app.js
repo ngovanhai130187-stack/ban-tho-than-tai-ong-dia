@@ -58,6 +58,12 @@
     });
   }
 
+  for (const b of document.querySelectorAll('[data-size]')) b.addEventListener('click', () => desktop.setSize(b.dataset.size));
+  for (const b of document.querySelectorAll('[data-corner]')) b.addEventListener('click', () => desktop.moveToCorner(b.dataset.corner));
+  desktop.onSize((percent) => {
+    for (const b of document.querySelectorAll('[data-size]')) b.setAttribute('aria-pressed', String(Math.abs(b.dataset.size - percent) <= 1));
+  });
+
   const opacity = $('#opacity');
   function applyOpacity() {
     $('#opacityValue').textContent = `${opacity.value}%`;

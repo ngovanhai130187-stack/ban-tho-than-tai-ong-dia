@@ -52,8 +52,10 @@
     <button id="btnSutra" data-icon="book" aria-pressed="false" title="Đọc kinh / Thư giãn"><span>Đọc kinh</span></button>
     <button id="btnBreath" data-icon="breath" title="Hít thở sâu (4-4-4)"><span>Thở 4-4-4</span></button>
     <button id="btnOffer" data-icon="gift" aria-expanded="false"><span>Dâng lễ</span></button>
-    <button id="btnSettings" data-icon="settings" title="Âm thanh, độ trong suốt, thời gian hương"><span>Cài đặt</span></button>
+    <button id="btnSettings" data-icon="settings" title="Âm thanh, kích thước, độ trong suốt, thời gian hương"><span>Cài đặt</span></button>
   </nav>
+
+  <div id="grip" class="desktop-only" aria-hidden="true"></div>
 
   <div id="offerMenu" hidden>
     <button data-offer="coffee">Cà phê sữa đá</button>
@@ -72,6 +74,10 @@
     <div class="music"><span id="musicName"></span><button id="btnNextTrack" class="small">Bài kế</button><button id="btnClearTracks" class="small">Bỏ file</button></div>
     <div class="buttons"><button id="btnMusic" class="small" aria-pressed="false"></button><button id="btnPickMusic" class="small">Chọn file .mp3 từ máy…</button></div>
     <h3>Bàn thờ</h3>
+    <div class="row desktop-only"><span>Kích thước</span><div class="segmented">
+      <button data-size="60">Nhỏ</button><button data-size="80">Vừa</button><button data-size="100">Chuẩn</button><button data-size="130">Lớn</button></div></div>
+    <div class="row desktop-only"><span>Đưa vào góc</span><div class="segmented">
+      <button data-corner="top-left" title="Góc trên trái" aria-label="Góc trên trái"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(0deg)"><path d="M18 18 6 6M6 14V6h8"/></svg></button><button data-corner="top-right" title="Góc trên phải" aria-label="Góc trên phải"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(90deg)"><path d="M18 18 6 6M6 14V6h8"/></svg></button><button data-corner="bottom-left" title="Góc dưới trái" aria-label="Góc dưới trái"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(270deg)"><path d="M18 18 6 6M6 14V6h8"/></svg></button><button data-corner="bottom-right" title="Góc dưới phải" aria-label="Góc dưới phải"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(180deg)"><path d="M18 18 6 6M6 14V6h8"/></svg></button></div></div>
     <label class="row desktop-only"><span>Độ trong suốt</span><input id="opacity" type="range" min="50" max="100"><output id="opacityValue"></output></label>
     <div class="row"><span>Hương cháy</span><div class="segmented">
       <button data-minutes="5">5 phút</button><button data-minutes="15">15 phút</button><button data-minutes="30">30 phút</button></div></div>

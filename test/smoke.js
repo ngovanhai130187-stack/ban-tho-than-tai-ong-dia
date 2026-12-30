@@ -3,11 +3,12 @@
  * Chạy ứng dụng thật rồi thử từng tính năng: npm test
  * Đặt SHOT_DIR=<thư mục> để lưu ảnh chụp, TEST_AUDIO=<file> để thử file nhạc riêng.
  */
-const { app, BrowserWindow, dialog } = require('electron');
+const { app, BrowserWindow, dialog, screen } = require('electron');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
+const { execFile } = require('node:child_process');
 const http = require('node:http');
 const { createHash } = require('node:crypto');
 
@@ -27,6 +28,7 @@ const site = http.createServer((request, response) => {
 }).listen(47831, '127.0.0.1');
 process.env.BANTHO_UPDATE_SITE = 'http://127.0.0.1:47831/releases';
 require('../src/main/main.js');
+const geometry = require('../src/main/geometry.js');
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const errors = [];
@@ -219,6 +221,54 @@ async function run() {
   web.send('audio:set-muted', false);
   await sleep(100);
   check('Bật tiếng từ menu khay', !(await js('App.audio.muted')));
+
+  // Kích thước và vị trí cửa sổ
+  const area = { x: 0, y: 0, width: 1920, height: 1040 };
+  const at = (x, y) => { const s = geometry.snapped({ x, y, width: 420, height: 620 }, area); return `${s.x},${s.y}`; };
+  check('Thả gần góc thì hút sát góc', at(1488, 410) === '1500,420' && at(12, -9) === '0,0' && at(700, 200) === '700,200');
+  const shell = () => { const b = win.getBounds(); const a = screen.getDisplayMatching(b).workArea; return { ...b, right: a.x + a.width - b.x - b.width, bottom: a.y + a.height - b.y - b.height }; };
+  const fits = () => js('Math.abs(innerWidth - 420) <= 1 && Math.abs(innerHeight - 620) <= 1');
+  await click('#btnSettings');
+  await click('[data-corner=bottom-right]');
+  await sleep(300);
+  check('Đưa vào góc dưới phải', shell().right === 0 && shell().bottom === 0, JSON.stringify(shell()));
+  await click('[data-size="60"]');
+  await sleep(500);
+  check('Thu nhỏ 60%, vẫn ở góc', shell().width === 252 && shell().height === 372 && shell().right === 0 && shell().bottom === 0 && await fits(), JSON.stringify(shell()));
+  check('Đánh dấu cỡ đang chọn', await js(`document.querySelector('[data-size="60"]').getAttribute('aria-pressed') === 'true'`));
+  await shot('9a-co-nho');
+  await click('[data-size="130"]');
+  await sleep(500);
+  const large = Math.min(1.3, geometry.maxScale(screen.getPrimaryDisplay().workArea));
+  check('Phóng lớn, không tràn màn hình', shell().width === Math.round(420 * large) && shell().y >= 0 && shell().bottom === 0 && await fits(), JSON.stringify(shell()));
+  await shot('9a-co-lon');
+  win.setSize(315, 465); // như khi kéo mép cửa sổ
+  await sleep(700);
+  check('Kéo mép: nội dung co theo', await fits(), await js('innerWidth + "x" + innerHeight'));
+  check('Nhớ kích thước', JSON.parse(fs.readFileSync(path.join(temp, 'window-position.json'), 'utf8')).scale === 0.75);
+  if (process.platform === 'win32') { // kéo bằng chuột thật của Windows
+    const drag = async (x1, y1, x2, y2) => {
+      const [from, to] = [[x1, y1], [x2, y2]].map(([x, y]) => screen.dipToScreenPoint({ x: Math.round(x), y: Math.round(y) }));
+      const script = `Add-Type -Name M -Namespace W -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,int x,int y,uint d,System.IntPtr e);'
+        [W.M]::SetCursorPos(${from.x},${from.y}); Start-Sleep -m 300; [W.M]::mouse_event(2,0,0,0,0); Start-Sleep -m 200
+        1..20 | % { [W.M]::SetCursorPos(${from.x}+(${to.x - from.x})*$_/20, ${from.y}+(${to.y - from.y})*$_/20); Start-Sleep -m 25 }
+        Start-Sleep -m 200; [W.M]::mouse_event(4,0,0,0,0)`;
+      await new Promise((resolve, reject) => execFile('powershell', ['-NoProfile', '-Command', script], (error) => (error ? reject(error) : resolve())));
+      await sleep(800);
+    };
+    win.setPosition(200, 100);
+    await sleep(300);
+    let b = win.getBounds();
+    await drag(b.x + b.width - 3, b.y + b.height - 3, b.x + b.width + 60, b.y + b.height + 88);
+    const grown = win.getBounds();
+    check('Kéo góc bằng chuột: phóng to, đúng tỷ lệ', grown.width > b.width + 30 && Math.abs(grown.width / grown.height - 420 / 620) < 0.01 && await fits(), JSON.stringify([b, grown]));
+    b = win.getBounds();
+    await drag(b.x + 60, b.y + 15, b.x + 60 - b.x + 12, b.y + 15 - b.y + 14);
+    check('Kéo thả gần góc: tự hút sát góc', win.getBounds().x === 0 && win.getBounds().y === 0 && win.getBounds().width === b.width, JSON.stringify(win.getBounds()));
+  }
+  await click('[data-size="100"]');
+  await click('#btnSettingsClose');
+  await sleep(300);
 
   // Cập nhật phiên bản
   const setup = path.join(app.getPath('temp'), 'BanThoThanTai-Setup-9.9.9.exe');

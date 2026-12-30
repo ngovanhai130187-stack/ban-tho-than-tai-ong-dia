@@ -4,21 +4,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { createUpdater, current } = require('./updater.js');
+const geometry = require('./geometry.js');
 
 const APP_TITLE = 'Bàn Thờ Thần Tài - Ông Địa Thư Giãn';
-const BASE_WIDTH = 420;
-const BASE_HEIGHT = 620;
-
-// Kích thước thực: thu nhỏ đều nếu màn hình thấp hơn 620px (laptop nhỏ, phóng to 125-150%).
-let zoom = 1;
-let width = BASE_WIDTH;
-let height = BASE_HEIGHT;
-
-function fitToScreen() {
-  zoom = Math.min(1, (screen.getPrimaryDisplay().workArea.height - 8) / BASE_HEIGHT);
-  width = Math.round(BASE_WIDTH * zoom);
-  height = Math.round(BASE_HEIGHT * zoom);
-}
+const SIZES = [['Nhỏ', 60], ['Vừa', 80], ['Chuẩn', 100], ['Lớn', 130]];
+const CORNERS = [['Trên trái', 'top-left'], ['Trên phải', 'top-right'], ['Dưới trái', 'bottom-left'], ['Dưới phải', 'bottom-right']];
 
 let win = null;
 let tray = null;
@@ -33,33 +23,60 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 const positionFile = () => path.join(app.getPath('userData'), 'window-position.json');
 
-/** Vị trí đã lưu, hoặc null nếu chưa có / màn hình cũ không còn được kết nối. */
-function loadPosition() {
+/** Vị trí và cỡ đã lưu; lần đầu, hoặc khi màn hình cũ không còn được kết nối, thì nằm ở góc dưới phải. */
+function initialBounds() {
+  let saved = {};
   try {
-    const { x, y } = JSON.parse(fs.readFileSync(positionFile(), 'utf8'));
-    if (!Number.isInteger(x) || !Number.isInteger(y)) return null;
-    const visible = screen.getAllDisplays().some(({ workArea: a }) =>
-      x + width - 80 > a.x && x + 80 < a.x + a.width && y >= a.y - 10 && y + 60 < a.y + a.height);
-    return visible ? { x, y } : null;
+    saved = JSON.parse(fs.readFileSync(positionFile(), 'utf8')) || {};
   } catch {
-    return null;
+    // chưa có file hoặc file hỏng: dùng mặc định
   }
+  const { x, y } = saved;
+  const wanted = Number.isFinite(saved.scale) ? saved.scale : 1;
+  const scaleIn = (area) => geometry.clamp(wanted, geometry.MIN_SCALE, geometry.maxScale(area));
+  if (Number.isInteger(x) && Number.isInteger(y)) {
+    for (const { workArea: a } of screen.getAllDisplays()) {
+      const size = geometry.sizeAt(scaleIn(a));
+      if (x + size.width - 80 > a.x && x + 80 < a.x + a.width && y >= a.y - 10 && y + 60 < a.y + a.height) return { x, y, ...size };
+    }
+  }
+  const { workArea: a } = screen.getPrimaryDisplay();
+  const size = geometry.sizeAt(scaleIn(a));
+  return { x: a.x + a.width - size.width - 24, y: Math.max(a.y, a.y + a.height - size.height - 24), ...size };
 }
 
+function currentScale() {
+  const [width, height] = win.getContentSize();
+  return Math.min(width / geometry.BASE.width, height / geometry.BASE.height);
+}
+
+let saveTimer = null;
 function savePosition() {
-  if (!win) return;
+  clearTimeout(saveTimer);
+  if (!win || win.isMinimized()) return;
   const [x, y] = win.getPosition();
   try {
-    fs.writeFileSync(positionFile(), JSON.stringify({ x, y }));
+    fs.writeFileSync(positionFile(), JSON.stringify({ x, y, scale: Number(currentScale().toFixed(3)) }));
   } catch (error) {
     console.warn('Không lưu được vị trí cửa sổ:', error.message);
   }
 }
-
-function defaultPosition() {
-  const { workArea: a } = screen.getPrimaryDisplay();
-  return { x: a.x + a.width - width - 24, y: Math.max(a.y, a.y + a.height - height - 24) };
+function saveSoon() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(savePosition, 400);
 }
+
+/** Phóng nội dung theo cỡ cửa sổ để bàn thờ luôn vừa khít. */
+function applyScale() {
+  if (!win || win.isMinimized()) return;
+  const scale = currentScale();
+  win.webContents.setZoomFactor(scale);
+  win.webContents.send('window:size', Math.round(scale * 100));
+}
+
+const workArea = () => screen.getDisplayMatching(win.getBounds()).workArea;
+const setSize = (percent) => win?.setBounds(geometry.resized(win.getBounds(), percent / 100, workArea()));
+const moveToCorner = (corner) => win?.setBounds(geometry.cornered(win.getBounds(), corner, workArea()));
 
 function showWindow() {
   if (!win) return;
@@ -80,6 +97,8 @@ function refreshTrayMenu() {
     { type: 'separator' },
     { label: 'Tắt tiếng nhanh', type: 'checkbox', checked: muted, click: () => win?.webContents.send('audio:set-muted', !muted) },
     { label: 'Ghim trên cùng', type: 'checkbox', checked: pinned, click: () => win?.webContents.send('window:set-pinned', !pinned) },
+    { label: 'Kích thước', submenu: SIZES.map(([label, percent]) => ({ label: `${label} (${percent}%)`, click: () => setSize(percent) })) },
+    { label: 'Đưa vào góc', submenu: CORNERS.map(([label, corner]) => ({ label, click: () => moveToCorner(corner) })) },
     { type: 'separator' },
     { label: 'Thoát', click: () => app.quit() }
   ]));
@@ -93,14 +112,15 @@ function createTray() {
 }
 
 function createWindow() {
-  fitToScreen();
   win = new BrowserWindow({
-    ...(loadPosition() || defaultPosition()),
-    width,
-    height,
+    ...initialBounds(),
+    minWidth: geometry.sizeAt(geometry.MIN_SCALE).width,
+    minHeight: geometry.sizeAt(geometry.MIN_SCALE).height,
+    maxWidth: geometry.sizeAt(geometry.MAX_SCALE).width,
+    maxHeight: geometry.sizeAt(geometry.MAX_SCALE).height,
     useContentSize: true,
     frame: false,
-    resizable: false,
+    resizable: true,
     maximizable: false,
     fullscreenable: false,
     show: false,
@@ -117,7 +137,8 @@ function createWindow() {
     }
   });
 
-  win.webContents.on('did-finish-load', () => win?.webContents.setZoomFactor(zoom));
+  win.setAspectRatio(geometry.BASE.width / geometry.BASE.height);
+  win.webContents.on('did-finish-load', applyScale);
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (event) => event.preventDefault());
 
@@ -129,7 +150,18 @@ function createWindow() {
   win.on('hide', () => visibilityChanged(false));
   win.on('minimize', () => visibilityChanged(false));
   win.on('restore', () => visibilityChanged(true));
-  win.on('moved', savePosition);
+  win.on('resize', () => {
+    applyScale();
+    saveSoon();
+  });
+  win.on('move', saveSoon);
+  if (process.platform === 'win32') { // hệ khác phát 'moved' cả khi đang kéo dở
+    win.on('moved', () => {
+      const before = win.getBounds();
+      const after = geometry.snapped(before, workArea());
+      if (after.x !== before.x || after.y !== before.y) win.setBounds(after);
+    });
+  }
   win.on('close', (event) => {
     savePosition();
     // Alt+F4 / đóng từ taskbar: thu về khay, chỉ thoát hẳn qua nút ✕ hoặc menu "Thoát".
@@ -156,6 +188,12 @@ function registerIpc() {
   });
   ipcMain.on('window:opacity', (_event, value) => {
     if (Number.isFinite(value)) win?.setOpacity(Math.min(1, Math.max(0.5, value)));
+  });
+  ipcMain.on('window:size', (_event, percent) => {
+    if (Number.isFinite(percent)) setSize(percent);
+  });
+  ipcMain.on('window:corner', (_event, corner) => {
+    if (CORNERS.some(([, name]) => name === corner)) moveToCorner(corner);
   });
   ipcMain.on('window:hide', () => win?.hide());
   ipcMain.on('app:quit', () => app.quit());

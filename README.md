@@ -68,10 +68,12 @@ thiếu chúng, bản mới không cài đè lên bản cũ được. Nếu khô
 | Dâng lễ | Nút **Dâng lễ**: cà phê sữa đá, trà nóng, trái cây |
 | Nhạc nền | Nút **♪** trên thanh tiêu đề để bật/tắt. Trong **Cài đặt**: *Tụng niệm không lời*, *Thiền tĩnh lặng*, hoặc chọn file .mp3 của bạn (ví dụ Chú Đại Bi) |
 | Âm lượng, nhạc riêng, độ trong suốt | Nút **Cài đặt** |
+| Phóng to, thu nhỏ | Kéo mép hoặc góc cửa sổ như cửa sổ Windows thường (từ 50% đến 200%, luôn giữ đúng tỷ lệ), hoặc chọn cỡ trong **Cài đặt** |
+| Đưa vào góc màn hình | Kéo tới gần mép rồi thả, cửa sổ tự hút sát vào; hoặc bấm mũi tên **Đưa vào góc** trong **Cài đặt** |
 | Ghim, tắt tiếng, thu xuống khay, thoát | Các nút trên thanh tiêu đề (kéo thanh này để di chuyển) |
 
-Chuột phải vào biểu tượng ở khay hệ thống: Hiện/Ẩn, Tắt tiếng nhanh, Ghim trên cùng, Thoát.
-Bộ đếm, cài đặt và vị trí cửa sổ được lưu trong `%APPDATA%\BanThoThanTai`.
+Chuột phải vào biểu tượng ở khay hệ thống: Hiện/Ẩn, Tắt tiếng nhanh, Ghim trên cùng, Kích thước, Đưa vào góc, Thoát.
+Bộ đếm, cài đặt, vị trí và kích thước cửa sổ được lưu trong `%APPDATA%\BanThoThanTai`.
 
 ## Cấu trúc
 

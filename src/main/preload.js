@@ -6,6 +6,9 @@ const on = (channel, callback) => ipcRenderer.on(channel, (_event, value) => cal
 contextBridge.exposeInMainWorld('desktop', {
   setPinned: (value) => ipcRenderer.send('window:pin', Boolean(value)),
   setOpacity: (value) => ipcRenderer.send('window:opacity', Number(value)),
+  setSize: (percent) => ipcRenderer.send('window:size', Number(percent)),
+  moveToCorner: (corner) => ipcRenderer.send('window:corner', String(corner)),
+  onSize: (callback) => on('window:size', callback),
   hideToTray: () => ipcRenderer.send('window:hide'),
   quit: () => ipcRenderer.send('app:quit'),
   reportMuted: (value) => ipcRenderer.send('audio:muted', Boolean(value)),
