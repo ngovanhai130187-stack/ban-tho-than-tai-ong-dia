@@ -138,7 +138,15 @@ function createWindow() {
   });
 
   win.setBounds(bounds); // Windows có thể trừ hao phần khung khi tạo cửa sổ
-  win.setAspectRatio(geometry.BASE.width / geometry.BASE.height);
+  if (process.platform === 'win32') {
+    // setAspectRatio trên Windows tính lẫn phần khung ẩn nên lệch 16px; tự giữ tỷ lệ khi kéo mép.
+    win.on('will-resize', (event, wanted, { edge }) => {
+      event.preventDefault();
+      win.setBounds(geometry.stretched(win.getBounds(), edge, wanted, workArea()));
+    });
+  } else {
+    win.setAspectRatio(geometry.BASE.width / geometry.BASE.height);
+  }
   win.webContents.on('did-finish-load', applyScale);
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (event) => event.preventDefault());

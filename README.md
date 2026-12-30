@@ -68,7 +68,7 @@ thiếu chúng, bản mới không cài đè lên bản cũ được. Nếu khô
 | Dâng lễ | Nút **Dâng lễ**: cà phê sữa đá, trà nóng, trái cây |
 | Nhạc nền | Nút **♪** trên thanh tiêu đề để bật/tắt. Trong **Cài đặt**: *Tụng niệm không lời*, *Thiền tĩnh lặng*, hoặc chọn file .mp3 của bạn (ví dụ Chú Đại Bi) |
 | Âm lượng, nhạc riêng, độ trong suốt | Nút **Cài đặt** |
-| Phóng to, thu nhỏ | Kéo một trong bốn góc cửa sổ (từ 50% đến 200%, luôn giữ đúng tỷ lệ), hoặc chọn cỡ trong **Cài đặt** |
+| Phóng to, thu nhỏ | Kéo mép hoặc góc cửa sổ như cửa sổ Windows thường (từ 50% đến 200%, luôn giữ đúng tỷ lệ), hoặc chọn cỡ trong **Cài đặt** |
 | Đưa vào góc màn hình | Kéo tới gần mép rồi thả, cửa sổ tự hút sát vào; hoặc bấm mũi tên **Đưa vào góc** trong **Cài đặt** |
 | Ghim, tắt tiếng, thu xuống khay, thoát | Các nút trên thanh tiêu đề (kéo thanh này để di chuyển) |
 

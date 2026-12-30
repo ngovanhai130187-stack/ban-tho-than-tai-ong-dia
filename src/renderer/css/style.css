@@ -177,7 +177,10 @@ input[type=range]::-webkit-slider-thumb { appearance: none; width: 15px; height:
 .grip[data-grip$=right] { right: 0; }
 .grip[data-grip=top-left], .grip[data-grip=bottom-right] { cursor: nwse-resize; }
 .grip[data-grip=top-right], .grip[data-grip=bottom-left] { cursor: nesw-resize; }
-.grip[data-grip=bottom-right] { background: repeating-linear-gradient(135deg, transparent 0 2px, var(--gold) 2px 3.200px) content-box; padding: 0 2px 2px 0; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.grip[data-grip=bottom-right]::after {
+  content: ''; position: absolute; right: 2px; bottom: 2px; width: 11px; height: 11px;
+  background: repeating-linear-gradient(135deg, transparent 0 2px, var(--gold) 2px 3.200px); clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
 
 /* Cập nhật */
 .version { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12px; color: #e8c998; }
