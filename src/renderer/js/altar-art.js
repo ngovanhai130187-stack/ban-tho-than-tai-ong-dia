@@ -52,7 +52,17 @@ App.art = (() => {
     const [x, y, width, height] = layers[name];
     return `<image href="img/${name}.webp"${id && ` id="${id}"`} x="${x}" y="${y}" width="${width}" height="${height}"/>`;
   };
-  const mo = () => `<svg viewBox="0 0 187 114.4" aria-hidden="true">${moLayer('mo-cushion')}${moLayer('mo-body', 'moBody')}${moLayer('mo-mallet', 'mallet')}</svg>`;
+  const mo = () => `<svg viewBox="-14 0 212 129.7" aria-hidden="true">${moLayer('mo-cushion')}${moLayer('mo-body', 'moBody')}${moLayer('mo-mallet', 'mallet')}</svg>`;
+
+  /** Vòng chuỗi 108 hạt quanh số đếm: cứ một tiếng mõ là sáng thêm một hạt. */
+  const beads = () => {
+    let dots = '';
+    for (let i = 0; i < 108; i++) {
+      const a = (i / 108) * 2 * Math.PI - Math.PI / 2;
+      dots += `<circle cx="${(50 + 45 * Math.cos(a)).toFixed(2)}" cy="${(50 + 45 * Math.sin(a)).toFixed(2)}" r="${i % 27 ? 1.05 : 2}"/>`;
+    }
+    return `<svg viewBox="0 0 100 100" aria-hidden="true">${dots}</svg>`;
+  };
 
   /** Biểu tượng nét cho các nút. */
   const icon = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -69,5 +79,5 @@ App.art = (() => {
     close: icon('<path d="m6.500 6.500 11 11m0-11-11 11"/>')
   };
 
-  return { altar, mo, icons };
+  return { altar, mo, beads, icons };
 })();

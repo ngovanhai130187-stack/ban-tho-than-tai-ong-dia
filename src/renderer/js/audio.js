@@ -47,13 +47,14 @@ App.audio = (() => {
   // ---- Nhạc nền tổng hợp. Kiểu 'calm': ngũ cung Rê, hợp âm trôi chậm, điểm vài nốt gảy ----
   const CHORDS = [[73.42, 110, 146.83], [98, 146.83, 196], [82.41, 123.47, 164.81], [110, 146.83, 220]];
   const SCALE = [293.66, 329.63, 392, 440, 493.88, 587.33];
-  let style = store.get('musicStyle', 'chant'); // 'chant': tụng niệm không lời, 'calm': tĩnh lặng
-  if (!['chant', 'calm'].includes(style)) style = 'chant';
+  const STYLES = ['sanskrit', 'chant', 'calm']; // bài Chú Đại Bi có sẵn, tụng niệm không lời, tĩnh lặng
+  let style = store.get('musicStyle', STYLES[0]);
+  if (!STYLES.includes(style)) style = STYLES[0];
   const ambient = { timer: null, gain: null, nextPad: 0, nextPluck: 0, nextBowl: 0, step: 0 };
 
   function ambientTick() {
     const horizon = ctx.currentTime + 1.5;
-    if (style === 'chant') {
+    if (style !== 'calm') {
       while (ambient.nextPad < horizon) {
         ambient.nextPad += App.chant.schedule(ctx, ambient.gain, ambient.nextPad, ambient.step++);
       }
@@ -98,11 +99,15 @@ App.audio = (() => {
     setTimeout(() => old.disconnect(), 4000);
   }
 
-  // ---- File nhạc của người dùng ----
+  // ---- File nhạc: của người dùng, hoặc bài có sẵn trong ứng dụng ----
   // Phát bằng thẻ <audio> thuần: nguồn file:// đi qua Web Audio sẽ bị trình duyệt làm câm.
   const player = new Audio();
   let tracks = store.get('tracks', []);
   let trackIndex = 0;
+  const BUILT_IN = [{ name: 'Chú Đại Bi (tiếng Phạn)', url: 'audio/chu-dai-bi.mp3' }];
+  let builtInBroken = false;
+  let resumeAt = 0; // bài có sẵn dài hơn 8 phút: bật lại thì nghe tiếp
+  const playlist = () => (tracks.length ? tracks : style === 'sanskrit' && !builtInBroken ? BUILT_IN : []);
   let musicOn = false;
   let onChange = () => {};
 
@@ -112,8 +117,10 @@ App.audio = (() => {
   };
 
   function loadTrack(index) {
-    trackIndex = (index + tracks.length) % tracks.length;
-    player.src = tracks[trackIndex].url;
+    const list = playlist();
+    trackIndex = (index + list.length) % list.length;
+    player.src = list[trackIndex].url;
+    if (list === BUILT_IN) player.currentTime = resumeAt;
     applyPlayerVolume();
     player.play().catch(() => {}); // lỗi file được xử lý ở sự kiện 'error'
   }
@@ -124,13 +131,19 @@ App.audio = (() => {
   }
 
   player.addEventListener('ended', () => {
-    if (musicOn && tracks.length) {
+    resumeAt = 0;
+    if (musicOn && playlist().length) {
       loadTrack(trackIndex + 1);
       onChange();
     }
   });
   player.addEventListener('error', () => {
-    if (!tracks.length || !player.getAttribute('src')) return;
+    if (!player.getAttribute('src')) return;
+    if (!tracks.length) { // bài có sẵn không phát được: dùng bản tụng tổng hợp
+      builtInBroken = true;
+      if (musicOn) startMusic();
+      return;
+    }
     App.toast(`Không mở được “${tracks[trackIndex].name}”, đã bỏ khỏi danh sách`);
     saveTracks(tracks.filter((_, i) => i !== trackIndex));
     if (musicOn) startMusic();
@@ -138,6 +151,7 @@ App.audio = (() => {
   });
 
   function stopPlayer() {
+    if (!tracks.length && player.currentTime) resumeAt = player.currentTime;
     player.pause();
     player.removeAttribute('src');
     player.load();
@@ -145,7 +159,7 @@ App.audio = (() => {
 
   function startMusic() {
     musicOn = true;
-    if (tracks.length) {
+    if (playlist().length) {
       stopAmbient();
       loadTrack(trackIndex);
     } else {
@@ -190,7 +204,7 @@ App.audio = (() => {
       suspended = value;
       if (ctx) value ? ctx.suspend() : ctx.resume();
       if (value) player.pause();
-      else if (musicOn && tracks.length) player.play().catch(() => {});
+      else if (musicOn && playlist().length) player.play().catch(() => {});
     },
 
     startMusic,
@@ -203,14 +217,16 @@ App.audio = (() => {
       store.set('musicStyle', value);
       if (musicOn && !tracks.length) {
         stopAmbient();
-        startAmbient();
+        startMusic();
+      } else {
+        onChange();
       }
-      onChange();
     },
     get track() { return tracks[trackIndex] || null; },
     get trackCount() { return tracks.length; },
     get player() { return player; },
     setTracks(list) {
+      if (musicOn) stopPlayer();
       saveTracks(list);
       trackIndex = 0;
       if (musicOn) startMusic();

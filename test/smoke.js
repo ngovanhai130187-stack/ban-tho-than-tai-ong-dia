@@ -145,6 +145,7 @@ async function run() {
 
   // Câu khích lệ: đủ nhiều, không lặp liền nhau, vừa bề ngang
   const drawn = await js('Array.from({ length: 200 }, () => App.phrases.next())');
+  check('Chuỗi 108 hạt sáng theo số tiếng mõ', await js(`document.querySelectorAll('#beads circle').length === 108 && document.querySelectorAll('#beads .lit').length === ((App.mo.count - 1) % 108) + 1`));
   check('Câu khích lệ đa dạng, không lặp liền', new Set(drawn).size > 60 && drawn.every((p, i) => p !== drawn[i - 1]), `${new Set(drawn).size} câu khác nhau`);
   const tooWide = await js(`(() => { const box = document.querySelector('#floats'); return [...App.phrases.LONG, ...App.phrases.SHORT, App.phrases.milestone(9), App.phrases.milestone(27), App.phrases.milestone(108)].filter((p, i, all) => { const el = document.createElement('span'); el.className = 'float' + (p.length > 20 ? ' long' : '') + (i >= all.length - 3 ? ' milestone' : ''); el.style.animation = 'none'; el.textContent = p; box.append(el); const w = el.getBoundingClientRect().width; el.remove(); return w > 376; }); })()`);
   check('Câu khích lệ vừa bề ngang', tooWide.length === 0, tooWide.join(' / '));
@@ -221,11 +222,18 @@ async function run() {
     audioFile = path.join(temp, 'Kinh Phật – Chú Đại Bi #1.wav');
     makeWav(audioFile);
   }
-  check('Nhạc mặc định', (await js('App.audio.style')) === 'chant');
+  check('Nhạc mặc định', (await js('App.audio.style')) === 'sanskrit');
   await click('#btnMusicToggle');
   await sleep(700);
   check('Nút ♪ bật nhạc', await js('App.audio.musicOn'));
+  await sleep(800);
+  const song = await js('({ at: App.audio.player.currentTime, long: App.audio.player.duration, src: App.audio.player.src.split("/").pop(), name: document.querySelector("#musicName").textContent })');
+  check('Phát bài Chú Đại Bi có sẵn', song.at > 0.3 && song.long > 480 && song.src === 'chu-dai-bi.mp3', JSON.stringify(song));
   await shot('8b-chon-nhac');
+  await click('#btnMusicToggle');
+  await click('#btnMusicToggle');
+  await sleep(500);
+  check('Bật lại nhạc thì nghe tiếp', (await js('App.audio.player.currentTime')) > song.at);
   await click('[data-style=calm]');
   await click('[data-style=chant]');
   await click('#btnMusicToggle');

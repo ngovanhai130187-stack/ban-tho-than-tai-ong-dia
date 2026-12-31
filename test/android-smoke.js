@@ -40,7 +40,8 @@ async function main() {
   await sleep(7000);
   const smoke = await js('App.effects.smokeCount');
   check('Khói hương', smoke > 20, smoke); // máy ảo vẽ chậm nên ít hạt hơn máy thật
-  check('Nhạc nền', await js('App.audio.musicOn'), true);
+  const song = await js('({ at: App.audio.player.currentTime, long: App.audio.player.duration, on: App.audio.musicOn, error: App.audio.player.error?.message })');
+  check('Phát bài Chú Đại Bi có sẵn', song.on && song.at > 0.3 && song.long > 480, song);
   check('Nút Back đóng Cài đặt', await js(`document.querySelector('#btnSettings').click(), mobile.back() && document.querySelector('#settings').hidden`), true);
   const text = () => js(`document.querySelector('#versionText').textContent`);
   await js('desktop.update.check(false)');

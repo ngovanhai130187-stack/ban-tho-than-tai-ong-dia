@@ -22,7 +22,7 @@ import scene as altar
 
 HERE = Path(__file__).parent
 STAGE = (420, 340)
-MO = (187, 114.4)  # hiện trong khung 170x104
+MO = (212, 129.7)  # hiện trong khung 170x104
 ELEVATION = math.radians(16)
 
 
@@ -166,7 +166,7 @@ def main():
     s = bpy.context.scene
     # Gốc toạ độ (giữa mặt bàn) nằm ở điểm (210, 278) trên khung 420x340.
     up = Vector((0, math.sin(ELEVATION), math.cos(ELEVATION)))
-    cams = {'stage': (camera('stage', STAGE, up * 1.05), STAGE), 'mo': (camera('mo', MO, Vector((0.12, 0, 0)) + up * 0.505), MO), 'halo': (camera('halo', (130, 130), (0, -6, 0)), (130, 130))}
+    cams = {'stage': (camera('stage', STAGE, up * 1.05), STAGE), 'mo': (camera('mo', MO, Vector((0.12, 0, 0)) + up * 0.435), MO), 'halo': (camera('halo', (130, 130), (0, -6, 0)), (130, 130))}
     cams['halo'][0].rotation_euler = (math.pi / 2, 0, 0)
     cams['halo'][0].location = (0, -17, 0)
 

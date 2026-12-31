@@ -10,13 +10,46 @@ App.mo = (() => {
   const speed = $('#speed');
   const speedLabel = $('#speedLabel');
 
+  const ripples = $('#ripples');
+  const beads = [...document.querySelectorAll('#beads circle')];
+
   let day = store.get('knocks', { date: App.today(), count: 0 });
   let timer = null;
   let nextAt = 0;
 
   function rollDay() {
     if (day.date !== App.today()) day = { date: App.today(), count: 0 };
+    paintCount();
+  }
+
+  function paintCount() {
     counterEl.textContent = day.count.toLocaleString('vi-VN');
+    counterEl.classList.toggle('many', day.count > 9999);
+    const lit = day.count ? ((day.count - 1) % 108) + 1 : 0;
+    beads.forEach((bead, i) => bead.classList.toggle('lit', i < lit));
+  }
+
+  /** Vòng vàng lan ra và vài cánh sen bay lên theo mỗi tiếng mõ. */
+  function bloom(many) {
+    const add = (className, frames, options) => {
+      const el = document.createElement('i');
+      el.className = className;
+      ripples.append(el);
+      el.animate(frames, options).onfinish = () => el.remove();
+    };
+    if (ripples.children.length > 40) return;
+    add('ripple', [{ transform: 'scale(.35)', opacity: 0.9 }, { transform: 'scale(1.15)', opacity: 0 }], { duration: 900, easing: 'ease-out' });
+    for (let i = 0; i < (many ? 14 : 3); i++) {
+      const side = Math.random() * 2 - 1;
+      const x = side * 95;
+      const y = -30 - Math.random() * 45;
+      const turn = side * 260;
+      add('petal', [
+        { transform: `translate(${x * 0.35}px, 10px) rotate(0) scale(.5)`, opacity: 0 },
+        { transform: `translate(${x * 0.8}px, ${y}px) rotate(${turn * 0.6}deg) scale(1)`, opacity: 1, offset: 0.4 },
+        { transform: `translate(${x}px, ${y + 60}px) rotate(${turn}deg) scale(.8)`, opacity: 0 }
+      ], { duration: 1500 + Math.random() * 700, easing: 'ease-out' });
+    }
   }
 
   function float(message, milestone) {
@@ -34,7 +67,7 @@ App.mo = (() => {
     rollDay();
     day.count++;
     store.set('knocks', day);
-    counterEl.textContent = day.count.toLocaleString('vi-VN');
+    paintCount();
 
     // Dùi chạm mõ ngay khi có tiếng rồi mới nảy lên, để hình và tiếng khớp nhau.
     mallet.animate(
@@ -47,6 +80,7 @@ App.mo = (() => {
     const wish = App.phrases.milestone(day.count);
     if (day.count % 108 === 0) audio.bowl();
     if (wish) App.offering.smile();
+    bloom(Boolean(wish));
     float(wish || App.phrases.next(), Boolean(wish));
   }
 

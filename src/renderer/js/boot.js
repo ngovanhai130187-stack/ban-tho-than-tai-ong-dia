@@ -2,6 +2,7 @@
 /** Dựng bàn thờ và biểu tượng trước khi các tính năng gắn sự kiện. */
 App.$('#stageArt').innerHTML = App.art.altar();
 App.$('#moButton').innerHTML = App.art.mo();
+App.$('#beads').innerHTML = App.art.beads();
 for (const el of document.querySelectorAll('[data-icon]')) {
   el.insertAdjacentHTML('afterbegin', App.art.icons[el.dataset.icon]);
 }

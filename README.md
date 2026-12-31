@@ -78,7 +78,7 @@ thiếu chúng, bản mới không cài đè lên bản cũ được. Nếu khô
 | Đọc kinh / thư giãn | Nút **Đọc kinh**; bấm vào khung chữ để sang câu tiếp |
 | Hít thở 4-4-4 | Nút **Thở 4-4-4**; **Esc** để dừng |
 | Dâng lễ | Nút **Dâng lễ**: 11 món (hoa cúc, mâm ngũ quả, chuối, trà, cà phê sữa đá, trà sữa, bánh bao, bánh chưng, xôi gấc, heo quay, thỏi vàng); **Dâng đủ mâm** bày tất cả, **Dọn bàn thờ** để dọn. Mâm lễ giữ đến hết ngày |
-| Nhạc nền | Nút **♪** trên thanh tiêu đề để bật/tắt. Trong **Cài đặt**: *Tụng niệm không lời*, *Thiền tĩnh lặng*, hoặc chọn file .mp3 của bạn (ví dụ Chú Đại Bi) |
+| Nhạc nền | Nút **♪** trên thanh tiêu đề để bật/tắt. Trong **Cài đặt**: *Chú Đại Bi (Phạn)* có sẵn, *Tụng không lời*, *Tĩnh lặng*, hoặc chọn file .mp3 của bạn |
 | Âm lượng, nhạc riêng, độ trong suốt | Nút **Cài đặt** |
 | Phóng to, thu nhỏ | Kéo mép hoặc góc cửa sổ như cửa sổ Windows thường (từ 50% đến 200%, luôn giữ đúng tỷ lệ), hoặc chọn cỡ trong **Cài đặt** |
 | Đưa vào góc màn hình | Kéo tới gần mép rồi thả, cửa sổ tự hút sát vào; hoặc bấm mũi tên **Đưa vào góc** trong **Cài đặt** |

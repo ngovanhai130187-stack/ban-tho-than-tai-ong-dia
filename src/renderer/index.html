@@ -35,8 +35,9 @@
   <div id="incenseMeter"><div class="track"><div id="incenseBar"></div></div><span id="incenseText"></span></div>
 
   <section id="moArea">
-    <div class="counter"><small>Hôm nay</small><strong id="count">0</strong><small>tiếng mõ</small></div>
-    <button id="moButton" title="Bấm hoặc nhấn phím Space để gõ mõ" aria-label="Gõ mõ"></button>
+    <div class="counter"><span id="beads"></span><small>Hôm nay</small><strong id="count">0</strong><small>tiếng mõ</small></div>
+    <div class="mo-stage"><i class="glow"></i><img class="mo-halo" src="img/halo.webp" alt="" draggable="false"><div id="ripples"></div>
+    <button id="moButton" title="Bấm hoặc nhấn phím Space để gõ mõ" aria-label="Gõ mõ"></button></div>
     <div class="auto">
       <button id="btnAuto" class="small" aria-pressed="false">Tự động gõ</button>
       <input id="speed" type="range" min="0" max="100" aria-label="Tốc độ gõ mõ">
@@ -73,7 +74,7 @@
     <label class="row"><span>Tiếng chuông</span><input type="range" min="0" max="100" data-volume="bell"><output></output></label>
     <label class="row"><span>Nhạc nền</span><input type="range" min="0" max="100" data-volume="music"><output></output></label>
     <h3>Nhạc nền</h3>
-    <div id="musicStyles" class="segmented"><button data-style="chant">Tụng niệm không lời</button><button data-style="calm">Thiền tĩnh lặng</button></div>
+    <div id="musicStyles" class="segmented"><button data-style="sanskrit">Chú Đại Bi (Phạn)</button><button data-style="chant">Tụng không lời</button><button data-style="calm">Tĩnh lặng</button></div>
     <div class="music"><span id="musicName"></span><button id="btnNextTrack" class="small">Bài kế</button><button id="btnClearTracks" class="small">Bỏ file</button></div>
     <div class="buttons"><button id="btnMusic" class="small" aria-pressed="false"></button><button id="btnPickMusic" class="small">Chọn file .mp3 từ máy…</button></div>
     <h3>Bàn thờ</h3>

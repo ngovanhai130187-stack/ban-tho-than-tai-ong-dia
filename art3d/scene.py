@@ -2,7 +2,7 @@
 import math
 
 import bpy
-from kit import ball, box, cut, group, lathe, mat, plate, ring, rnd, text, tube, wood
+from kit import ball, box, cut, group, lathe, mat, mesh, plate, ring, rnd, text, tube, wood
 
 M = {}
 
@@ -26,6 +26,7 @@ def materials():
         milktea=mat('#d9a36e', 0.18, coat=0.6), pearl=mat('#1c0d09', 0.1, coat=1), red_straw=mat('#ff3b2f', 0.3, coat=0.5), pink=mat('#ff6fa0', 0.3, coat=0.5),
         bamboo=mat('#dca75a', 0.55, bump=0.2, bump_scale=40), bun=mat('#fffaf0', 0.55, sss=0.35), rice=mat('#f0481a', 0.35, sss=0.3), wrap=mat('#2d7436', 0.45, coat=0.25, mottled='#3f8f3c', bump_scale=5),
         roast=mat('#b8501a', 0.2, coat=0.9, mottled='#c4601f', bump_scale=1.2), roast_dark=mat('#7a2c10', 0.25, coat=0.8), mo=wood('#6e2c12', '#c9712f', 0.22, 0.8, (1, 4, 6), 1.6),
+        lotus=mat('#f58ba6', 0.42, sss=0.3), lotus_deep=mat('#d9486f', 0.42, sss=0.25),
         slot=mat('#1d0a05', 0.9), paper=mat('#ff4a26', 0.5, glow=1.1), dark=mat('#210a07', 0.8))
 
 
@@ -565,28 +566,92 @@ def offerings():
 # ---------------------------------------------------------------- Mõ
 def wooden_fish():
     group('mo:cushion')
+    # Đài sen: hai lớp cánh hồng viền vàng ôm lấy gối
+    for row, (count, r, tall, lean) in enumerate(((18, 0.6, 0.15, 44), (18, 0.57, 0.185, 24))):
+        for i in range(count):
+            a = 2 * math.pi * (i + row * 0.5) / count
+            x, y, turn = math.cos(a) * r, math.sin(a) * r * 0.74, math.degrees(math.atan2(math.sin(a) * 0.74, math.cos(a))) - 90
+            z = -0.03 + row * 0.02
+            lotus_petal((x, y, z), tall, lean, turn, M['lotus'] if row else M['lotus_deep'])
     lathe(CUSHION, M['robe'], squash=0.72, folds=22, depth=0.012)
-    ring((0, 0, 0.075), 0.565, 0.018, M['gold'], squash=0.72, segments=40)
-    for s in (-1, 1):
-        ball((s * 0.56, -0.12, 0.06), 0.035, M['gold'])
-        for k in range(4):
-            tube([(s * 0.57, -0.13, 0.05), (s * (0.6 + k * 0.012), -0.15 - k * 0.012, 0.0)], 0.008, M['gold_soft'])
+    ring((0, 0, 0.075), 0.565, 0.02, M['gold'], squash=0.72, segments=40)
+    for i in range(44):
+        a = 2 * math.pi * i / 44
+        ball((math.cos(a) * 0.52, math.sin(a) * 0.52 * 0.72, 0.128), 0.0115, M['gold'])
+
     group('mo:body')
     body = ball((0, 0, 0.47), (0.46, 0.38, 0.37), M['mo'])
     cut(body, ball((0, -0.36, 0.31), (0.6, 0.42, 0.045), None))
     ball((0, -0.02, 0.31), (0.38, 0.3, 0.1), M['slot'])
-    lathe([(0.1, 0), (0.13, 0.03), (0.12, 0.08), (0.05, 0.1), (0, 0.1)], M['mo'], (0, 0.03, 0.8))
-    ring((0, 0.03, 0.835), 0.125, 0.01, M['gold'], segments=24)
+
     def on(x, z, out=0.004):  # điểm trên mặt trước của mõ
         return (x, -0.38 * math.sqrt(max(0, 1 - (x / 0.46) ** 2 - ((z - 0.47) / 0.37) ** 2)) - out, z)
+
+    # Miệng mõ viền vàng
+    for edge in (0.362, 0.262):
+        half = 0.46 * math.sqrt(1 - ((edge - 0.47) / 0.37) ** 2) * 0.93
+        tube([on(half * math.sin(t * math.pi / 24), edge, 0.003) for t in range(-11, 12)], 0.0105, M['gold'])
+    # Vảy cá khảm vàng phủ dần lên đỉnh
+    for row in range(3):
+        z, step = 0.665 + row * 0.052, 0.088
+        for k in range(-4, 5):
+            x = (k + (row % 2) * 0.5) * step
+            if abs(x) < 0.09 - row * 0.02 or (x / 0.46) ** 2 + ((z - 0.45) / 0.37) ** 2 > 0.8:
+                continue
+            tube([on(x + 0.042 * math.cos(t), z - 0.04 * math.sin(t), 0.002) for t in [i * math.pi / 6 for i in range(7)]], 0.0058, M['gold'])
+    # Đỉnh: đài sen vàng đỡ viên ngọc đỏ
+    for i in range(10):
+        a = 2 * math.pi * i / 10
+        lotus_petal((math.cos(a) * 0.075, math.sin(a) * 0.065, 0.815), 0.075, 38, math.degrees(a) - 90, M['gold'], rim=False)
+    ring((0, 0, 0.825), 0.1, 0.014, M['gold'], squash=0.85, segments=24)
+    ball((0, 0, 0.885), (0.068, 0.068, 0.06), M['ruby'])
+    # Hoa sen giữa trán
+    for angle, size in ((-62, 0.05), (62, 0.05), (-33, 0.062), (33, 0.062), (0, 0.07)):
+        t = math.radians(angle)
+        x, z = 0.036 * math.sin(t), 0.632 + 0.036 * math.cos(t)
+        px, py, pz = on(x, z, 0.002)
+        ball((px, py, pz), (size * 0.3, 0.012, size * 0.62), M['gold'], (-28, angle, 0))
+    ball(on(0, 0.622, 0.008), 0.014, M['ruby'])
     for s in (-1, 1):
         tube([on(s * 0.09, 0.55), on(s * 0.13, 0.515), on(s * 0.19, 0.515), on(s * 0.23, 0.55)], 0.011, M['brow'])
         ball(on(s * 0.27, 0.46), (0.045, 0.02, 0.028), M['blush'], (0, 0, s * 35))
-        spiral = [on(s * (0.31 + 0.055 * (1 - i / 14) * math.cos(i * 0.75)), 0.62 + 0.055 * (1 - i / 14) * math.sin(i * 0.75)) for i in range(13)]
-        tube(spiral, 0.008, M['gold'])
+        # Mây cuộn hai bên
+        spiral = [on(s * (0.335 + 0.06 * (1 - i / 14) * math.cos(i * 0.75)), 0.575 + 0.06 * (1 - i / 14) * math.sin(i * 0.75)) for i in range(13)]
+        tube(spiral, 0.0095, M['gold'])
+        tube([on(s * 0.39, 0.52), on(s * 0.4, 0.47), on(s * 0.36, 0.425), on(s * 0.31, 0.41)], [0.0095, 0.009, 0.008, 0.004], M['gold'])
     tube([on(-0.045, 0.47), on(-0.02, 0.445), on(0.02, 0.445), on(0.045, 0.47)], 0.01, M['brow'])
+
     group('mo:mallet')
     tube([(0.18, -0.16, 0.93), (0.45, -0.25, 0.82), (0.84, -0.36, 0.58)], [0.018, 0.02, 0.026], M['mo'])
     ball((0.15, -0.15, 0.995), (0.105, 0.09, 0.09), M['ruby'], (0, 30, 0))
-    ring((0.225, -0.175, 0.95), 0.045, 0.014, M['gold'], (0, 60, 0), segments=16)
-    ball((0.85, -0.363, 0.574), 0.032, M['gold'])
+    for d, r in ((-0.035, 0.088), (0.0, 0.094), (0.035, 0.088)):
+        ring((0.15 + d * 0.86, -0.15 - d * 0.2, 0.995 - d * 0.5), r, 0.006, M['gold'], (0, -60, 0), segments=20)
+    ring((0.225, -0.175, 0.95), 0.045, 0.016, M['gold'], (0, -60, 0), segments=16)
+    for x, y, z in ((0.45, -0.25, 0.81), (0.5, -0.265, 0.787), (0.75, -0.335, 0.642)):
+        ring((x, y, z), 0.022, 0.009, M['gold'], (0, -60, 0), segments=12)
+    ball((0.85, -0.363, 0.574), 0.034, M['gold'])
+    # Tua rua đỏ ở chuôi
+    tube([(0.86, -0.37, 0.56), (0.885, -0.375, 0.5), (0.88, -0.375, 0.44)], 0.007, M['gold_soft'])
+    ball((0.88, -0.375, 0.425), 0.026, M['jade'])
+    ball((0.88, -0.375, 0.39), (0.022, 0.022, 0.016), M['gold'])
+    for i in range(12):
+        a = 2 * math.pi * i / 12
+        dx, dy = math.cos(a), math.sin(a)
+        tube([(0.88 + dx * 0.01, -0.375 + dy * 0.01, 0.385), (0.88 + dx * 0.022, -0.375 + dy * 0.02, 0.32), (0.88 + dx * 0.03, -0.375 + dy * 0.025, 0.225)], 0.0075, M['ruby'])
+
+
+def lotus_petal(at, tall, lean, turn, material, rim=True):
+    """Cánh sen nhọn đầu, ngả ra ngoài `lean` độ rồi hơi cong lên."""
+    rows, cols, wide = 9, 8, tall * 0.5
+    tilt, spin = math.radians(lean), math.radians(turn)
+
+    def point(u, v):  # u: -1..1 bề ngang, v: 0..1 từ gốc lên ngọn
+        w = wide * (math.sin(math.pi * min(1, 0.18 + v * 0.82)) ** 0.75) if v < 1 else 0
+        out = math.sin(tilt) * tall * v * (1.25 - 0.45 * v) - (u * w) ** 2 * 1.6 / wide * 0.5
+        x, y, z = u * w, out, math.cos(tilt) * tall * v
+        return (at[0] + x * math.cos(spin) - y * math.sin(spin), at[1] + x * math.sin(spin) + y * math.cos(spin), at[2] + z)
+
+    grid = [[point(-1 + 2 * c / cols, r / rows) for c in range(cols + 1)] for r in range(rows + 1)]
+    mesh([p for line in grid for p in line], [(r * (cols + 1) + c, r * (cols + 1) + c + 1, (r + 1) * (cols + 1) + c + 1, (r + 1) * (cols + 1) + c) for r in range(rows) for c in range(cols)], material, thick=tall * 0.06)
+    if rim:
+        tube([line[0] for line in grid] + [line[-1] for line in reversed(grid[:-1])], 0.0055, M['gold'], resolution=4)

@@ -174,6 +174,15 @@ def _mesh(verts, faces, material, smooth=True, matrix=Matrix.Identity(4), subsur
     return o
 
 
+def mesh(verts, faces, material, thick):
+    """Tấm mỏng cong tự do, dày `thick`."""
+    o = _mesh(verts, faces, material)
+    mod = o.modifiers.new('thick', 'SOLIDIFY')
+    mod.thickness = thick
+    mod.offset = 0
+    return o
+
+
 def lathe(profile, material, at=(0, 0, 0), folds=0, depth=0.0, squash=1.0, segments=96, rot=(0, 0, 0), fold_at=lambda t: 1.0):
     """Khối tiện tròn từ biên dạng [(bán kính, cao)]; folds/depth tạo nếp gấp quanh thân."""
     fine = []
