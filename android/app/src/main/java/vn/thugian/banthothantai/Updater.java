@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
  * Android tự từ chối APK khác tên gói, khác khóa ký hoặc cũ hơn bản đang dùng.
  */
 final class Updater {
-    private static final String SITE = "https://github.com/ngovanhai130187-stack/ban-tho-than-tai/releases";
+    private static final String SITE = "https://github.com/ngovanhai130187-stack/ban-tho-than-tai-ong-dia/releases";
     private static final String FILE = "BanThoThanTai.apk";
     private static final String TAG = "Updater";
     private static final String ACTION_RESULT = "vn.thugian.banthothantai.INSTALL_RESULT";

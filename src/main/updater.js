@@ -9,7 +9,7 @@ const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const RELEASES = 'https://github.com/ngovanhai130187-stack/ban-tho-than-tai/releases';
+const RELEASES = 'https://github.com/ngovanhai130187-stack/ban-tho-than-tai-ong-dia/releases';
 // Chỉ bản chạy từ mã nguồn mới đổi được nguồn, để kiểm thử.
 const SITE = (!app.isPackaged && process.env.BANTHO_UPDATE_SITE) || RELEASES;
 const current = require('../../package.json').version;
