@@ -37,42 +37,40 @@ svg { display: block; }
 /* Bàn thờ */
 #stage { flex: 0 0 340px; position: relative; overflow: hidden; }
 #fx { position: absolute; inset: 0; width: 420px; height: 340px; pointer-events: none; }
-.couplet, .plaque, .tea-mark { font-family: 'Charm', serif; font-weight: 700; fill: #ffe08a; text-anchor: middle; }
-.couplet { font-size: 9.8px; }
-.plaque { font-size: 17px; }
-.tea-mark { font-size: 7px; }
-#bowl { cursor: pointer; outline: none; }
-#bowl:hover > path, #bowl:hover > rect { filter: brightness(1.12); }
-#bowl:focus-visible > rect:last-child { stroke: var(--gold); stroke-width: 1.5; }
+#stageArt, #altar { position: absolute; left: 0; top: 0; width: 420px; height: 340px; }
+.layer { position: absolute; display: block; user-select: none; pointer-events: none; }
+.overlay { left: 0; top: 0; width: 100%; height: 100%; }
+.plane, .plane-fill, .breathe { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.plane { transition: transform 1.2s cubic-bezier(.2, .7, .3, 1); will-change: transform; }
+.frame { transform: scale(1.018); transform-origin: 210px 170px; }
+#bowl { position: absolute; border-radius: 40px; outline: none; }
+#bowl:focus-visible { outline: 2px solid var(--gold); }
 
 .breathe { animation: breathe 4.6s ease-in-out infinite; }
 .late { animation-delay: -1.7s; }
-.blink { animation: blink 5.2s infinite; }
+.blink { opacity: 0; animation: blink 5.2s step-end infinite; }
 #ongDia .blink { animation-delay: -2.3s; }
-.fan { transform-origin: 51px -55px; animation: fan 2.6s ease-in-out infinite; }
-.head { transform-origin: 0 -84px; animation: nod 6s ease-in-out infinite; }
-.wings { transform-origin: 0 -122px; animation: wings 3.4s ease-in-out infinite; }
-.halo-rays { animation: spin 48s linear infinite; }
-.ingot { animation: shine 2.8s ease-in-out infinite; }
-.twinkle { transform-box: fill-box; transform-origin: center; animation: twinkle 2.8s ease-in-out infinite; }
-.lantern { transform-origin: 84px 84px; animation: sway 5s ease-in-out infinite; }
-.flame { transform-origin: 80px 227px; animation: flame .9s ease-in-out infinite alternate; }
-.eyes-happy, .mouth-happy { display: none; }
-.smiling .eyes-happy, .smiling .mouth-happy { display: inline; }
-.smiling .eyes-open, .smiling .mouth-normal { display: none; }
+.happy { opacity: 0; }
+.smiling .happy { opacity: 1; }
+.smiling .blink { animation: none; }
+.fan { animation: fan 2.6s ease-in-out infinite; }
+.head { animation: nod 6s ease-in-out infinite; }
+#ongDia .head { animation-delay: -2.6s; }
 .smiling .head { animation: laugh .55s ease-in-out infinite; }
+.halo { animation: spin 60s linear infinite; }
+.twinkle { transform-box: fill-box; transform-origin: center; animation: twinkle 2.8s ease-in-out infinite; }
+.lantern { transform-origin: 50% 0; animation: sway 5s ease-in-out infinite; }
+.flame { animation: flame .9s ease-in-out infinite alternate; }
 .offering { display: none; }
-.offering.placed { display: inline; }
+.offering.placed { display: block; }
 .paused * { animation-play-state: paused !important; }
 
 @keyframes breathe { 50% { transform: scale(1.012, 1.018); } }
-@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.08); } }
+@keyframes blink { 0%, 97%, 100% { opacity: 0; } 94% { opacity: 1; } }
 @keyframes fan { 0%, 100% { transform: rotate(-11deg); } 50% { transform: rotate(9deg); } }
 @keyframes nod { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.8deg); } }
 @keyframes laugh { 50% { transform: translateY(-1.8px) rotate(1.5deg); } }
-@keyframes wings { 50% { transform: scaleX(.97) translateY(1px); } }
 @keyframes spin { to { transform: rotate(360deg); } }
-@keyframes shine { 50% { filter: brightness(1.28); } }
 @keyframes twinkle { 0%, 100% { transform: scale(.2) rotate(0); opacity: 0; } 50% { transform: scale(1.15) rotate(40deg); opacity: 1; } }
 @keyframes sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
 @keyframes flame { 0% { transform: scale(1, .94) skewX(-3deg); } 35% { transform: scale(.93, 1.08) skewX(2deg); } 70% { transform: scale(1.05, .98) skewX(4deg); } 100% { transform: scale(.96, 1.1) skewX(-2deg); } }
@@ -92,9 +90,9 @@ svg { display: block; }
 /* Mõ */
 #moArea { flex: 0 0 104px; display: grid; grid-template-columns: 1fr 166px 1fr; align-items: center; padding: 0 12px; }
 #moButton { height: 102px; border-radius: 14px; }
-#moButton svg { width: 100%; height: 100%; overflow: visible; }
-#moBody { transform-origin: 78px 90px; }
-#mallet { transform-origin: 158px 66px; }
+.mo-art { display: block; position: relative; height: 100%; aspect-ratio: 170 / 104; max-width: 100%; margin: 0 auto; }
+#moBody { transform-origin: 50% 95%; }
+#mallet { transform-origin: 98% 95%; }
 .counter { display: grid; text-align: center; line-height: 1.25; }
 .counter strong { font-size: 25px; color: var(--gold); font-variant-numeric: tabular-nums; }
 .counter small, .auto small { font-size: 11.5px; color: #e8c998; }
@@ -106,7 +104,8 @@ svg { display: block; }
   position: absolute; left: 50%; top: 0; white-space: nowrap; font: 700 22px 'Charm', serif; color: #ffe08a;
   text-shadow: 0 0 3px #3a0d06, 0 1px 2px #3a0d06, 0 0 10px rgb(255 160 50 / .55); animation: float 2s ease-out forwards;
 }
-.float.milestone { font-size: 28px; color: #fff6cf; animation-duration: 3.4s; }
+.float.long { padding: 4px 13px; border-radius: 15px; font: 600 14px/1.4 'Be Vietnam Pro', sans-serif; color: #fff0c4; background: rgb(42 13 10 / .74); text-shadow: none; }
+.float.milestone { font-size: 15.5px; border: 1px solid var(--gold); color: #fff6cf; animation-duration: 3.4s; }
 @keyframes float {
   0% { opacity: 0; transform: translate(calc(-50% + var(--dx) * .3), 14px) scale(.75); }
   18% { opacity: 1; transform: translate(calc(-50% + var(--dx) * .5), -10px) scale(1.05); }
@@ -142,9 +141,15 @@ input[type=range]::-webkit-slider-runnable-track { height: 5px; border-radius: 3
 input[type=range]::-webkit-slider-thumb { appearance: none; width: 15px; height: 15px; margin-top: -5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c4, #d99a37); border: 1px solid #7a4513; }
 
 /* Dâng lễ */
-#offerMenu { position: absolute; right: 58px; bottom: 64px; z-index: 30; display: grid; min-width: 146px; padding: 5px; border-radius: 10px; background: #3a110b; border: 1px solid #b87a22; box-shadow: 0 8px 22px rgb(0 0 0 / .5); }
-#offerMenu button { padding: 8px 12px; border-radius: 6px; text-align: left; }
+#offerMenu { position: absolute; left: 10px; right: 10px; bottom: 64px; z-index: 30; padding: 10px; border-radius: 12px; background: #3a110b; border: 1px solid #b87a22; box-shadow: 0 8px 22px rgb(0 0 0 / .5); }
+#offerItems { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+#offerItems button { position: relative; display: grid; justify-items: center; gap: 2px; padding: 5px 2px; border-radius: 8px; border: 1px solid var(--line); font-size: 11px; line-height: 1.25; }
+#offerItems img { width: 60px; height: 44px; object-fit: contain; }
+#offerItems [data-offer=flowers] img { object-fit: cover; object-position: 3% 0; }
+#offerItems button.placed { border-color: var(--gold); background: rgb(244 197 82 / .14); }
+#offerItems button.placed::after { content: '✓'; position: absolute; right: 6px; top: 2px; color: var(--gold); font-weight: 600; }
 #offerMenu button:hover { background: var(--lacquer); }
+#offerMenu .buttons { display: flex; justify-content: center; gap: 8px; margin-top: 9px; }
 
 /* Cài đặt */
 #settings { position: absolute; left: 10px; right: 10px; bottom: 64px; z-index: 40; padding: 12px 16px 16px; border-radius: 12px; background: #3a110b; border: 1px solid #b87a22; box-shadow: 0 10px 34px rgb(0 0 0 / .6); }
@@ -225,7 +230,7 @@ input[type=range]::-webkit-slider-thumb { appearance: none; width: 15px; height:
 .mobile #sutra p { font-size: 15px; }
 .mobile #toolbar { flex: 1 0 60px; max-height: 84px; font-size: 12px; }
 .mobile #offerMenu, .mobile #settings { bottom: 88px; }
-.mobile #offerMenu button { padding: 12px 16px; font-size: 15px; }
+.mobile #offerItems button { padding: 8px 2px; font-size: 12px; }
 .mobile .small { padding-block: 9px; }
 .mobile .segmented button { padding-block: 9px; }
 .mobile .row { min-height: 40px; }

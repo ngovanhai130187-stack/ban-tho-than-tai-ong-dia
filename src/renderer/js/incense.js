@@ -2,8 +2,8 @@
 /** Thắp hương: 3 nén hương cháy tàn dần theo thời gian thực, nhớ cả khi mở lại ứng dụng. */
 App.incense = (() => {
   const { $, store, audio, effects } = App;
-  const STICKS = [{ x: 202, lean: -9 }, { x: 210, lean: 0 }, { x: 218, lean: 9 }];
-  const BASE_Y = 244;
+  const [[CENTRE, BASE_Y]] = App.layout.points.stickBase;
+  const STICKS = [{ x: CENTRE - 8, lean: -9 }, { x: CENTRE, lean: 0 }, { x: CENTRE + 8, lean: 9 }];
   const FULL = 66;
   const STUB = 11;
   const NS = 'http://www.w3.org/2000/svg';
@@ -121,7 +121,6 @@ App.incense = (() => {
   button.addEventListener('click', light);
   const bowl = $('#bowl');
   bowl.addEventListener('click', light);
-  bowl.addEventListener('keydown', (event) => { if (event.key === 'Enter') light(); });
   tick();
   setInterval(tick, 500);
 

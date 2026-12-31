@@ -2,7 +2,6 @@
 /** Gõ mõ: bấm chuột, phím Space hoặc tự động; đếm số lần gõ theo ngày. */
 App.mo = (() => {
   const { $, store, audio } = App;
-  const PHRASES = ['Tâm An', 'Bớt Căng Thẳng', 'Công Đức +1', 'Thả Lỏng Nào', 'Tài Lộc +1', 'Mọi Chuyện Sẽ Ổn'];
   const body = $('#moBody');
   const mallet = $('#mallet');
   const floats = $('#floats');
@@ -12,7 +11,6 @@ App.mo = (() => {
   const speedLabel = $('#speedLabel');
 
   let day = store.get('knocks', { date: App.today(), count: 0 });
-  let phrase = 0;
   let timer = null;
   let nextAt = 0;
 
@@ -23,9 +21,9 @@ App.mo = (() => {
 
   function float(message, milestone) {
     const el = document.createElement('span');
-    el.className = milestone ? 'float milestone' : 'float';
+    el.className = `float${message.length > 20 ? ' long' : ''}${milestone ? ' milestone' : ''}`;
     el.textContent = message;
-    el.style.setProperty('--dx', `${Math.round(Math.random() * 90 - 45)}px`);
+    el.style.setProperty('--dx', `${Math.round((Math.random() - 0.5) * (message.length > 20 ? 40 : 90))}px`);
     el.addEventListener('animationend', () => el.remove());
     floats.append(el);
     while (floats.children.length > 10) floats.firstChild.remove();
@@ -46,12 +44,10 @@ App.mo = (() => {
       [{ transform: 'scale(1)' }, { transform: 'scale(1.05,.91)', offset: 0.2 }, { transform: 'scale(.98,1.04)', offset: 0.5 }, { transform: 'scale(1)' }],
       { duration: 280, easing: 'ease-out' });
 
-    if (day.count % 108 === 0) {
-      audio.bowl();
-      float('Tròn 108 tiếng mõ', true);
-    } else {
-      float(PHRASES[phrase++ % PHRASES.length]);
-    }
+    const wish = App.phrases.milestone(day.count);
+    if (day.count % 108 === 0) audio.bowl();
+    if (wish) App.offering.smile();
+    float(wish || App.phrases.next(), Boolean(wish));
   }
 
   // Thanh trượt 0..100 → 24..120 nhịp/phút.
@@ -98,5 +94,5 @@ App.mo = (() => {
   // Enter khi đang focus (bấm chuột đã xử lý ở pointerdown để không bị trễ).
   $('#moButton').addEventListener('click', (event) => { if (event.detail === 0) knock(); });
 
-  return { knock, setAuto, PHRASES, get count() { return day.count; }, get auto() { return Boolean(timer); } };
+  return { knock, setAuto, get count() { return day.count; }, get auto() { return Boolean(timer); } };
 })();

@@ -121,7 +121,7 @@ async function run() {
   await press('Space');
   check('Phím Space gõ mõ, không gõ đúp', (await count()) === 2, await count());
   const seen = await js(`[...document.querySelectorAll('.float')].map((e) => e.textContent).join(' | ')`);
-  check('Chữ nổi luân phiên', seen === 'Tâm An | Bớt Căng Thẳng', seen);
+  check('Chữ nổi luân phiên', seen.split(' | ').length === 2 && new Set(seen.split(' | ')).size === 2, seen);
   await js(`document.querySelector('#speed').value = 100; document.querySelector('#speed').dispatchEvent(new Event('input'))`);
   await click('#btnAuto');
   await sleep(3000);
@@ -142,8 +142,14 @@ async function run() {
   check('Dừng tự động gõ', !(await js('App.mo.auto')));
   await js(`localStorage.setItem('bantho.knocks', '{"date":"2000-01-01","count":99}')`);
 
+  // Câu khích lệ: đủ nhiều, không lặp liền nhau, vừa bề ngang
+  const drawn = await js('Array.from({ length: 200 }, () => App.phrases.next())');
+  check('Câu khích lệ đa dạng, không lặp liền', new Set(drawn).size > 60 && drawn.every((p, i) => p !== drawn[i - 1]), `${new Set(drawn).size} câu khác nhau`);
+  const tooWide = await js(`(() => { const box = document.querySelector('#floats'); return [...App.phrases.LONG, ...App.phrases.SHORT, App.phrases.milestone(9), App.phrases.milestone(27), App.phrases.milestone(108)].filter((p, i, all) => { const el = document.createElement('span'); el.className = 'float' + (p.length > 20 ? ' long' : '') + (i >= all.length - 3 ? ' milestone' : ''); el.style.animation = 'none'; el.textContent = p; box.append(el); const w = el.getBoundingClientRect().width; el.remove(); return w > 376; }); })()`);
+  check('Câu khích lệ vừa bề ngang', tooWide.length === 0, tooWide.join(' / '));
+
   // Thắp hương bằng cách bấm vào bát hương
-  await click('#bowl > rect:last-child');
+  await click('#bowl');
   await sleep(600);
   await shot('3-dang-thap');
   await sleep(1500);
@@ -154,14 +160,22 @@ async function run() {
   await shot('4-khoi-huong');
 
   // Dâng lễ
-  for (const item of ['coffee', 'tea', 'fruit']) {
+  const placed = () => js(`document.querySelectorAll('.offering.placed').length`);
+  check('Mọi lớp ảnh 3D nạp được', await js(`[...document.images].length > 30 && [...document.images].every((i) => i.complete && i.naturalWidth > 0)`), await js('document.images.length'));
+  check('Đầu ngày có sẵn hoa và trái cây', (await placed()) === 2);
+  for (const item of ['coffee', 'tea', 'pig']) {
     await click('#btnOffer');
     if (item === 'coffee') await shot('5-menu-le');
     await click(`[data-offer=${item}]`);
     await sleep(700);
   }
-  check('Dâng lễ, hai ông cười', await js(`document.querySelector('#altar').classList.contains('smiling') && document.querySelectorAll('.offering.placed').length === 2`));
+  check('Dâng lễ, hai ông cười', await js(`document.querySelector('#altar').classList.contains('smiling')`) && (await placed()) === 5);
+  await click('#btnOffer');
+  await click('#btnOfferAll');
+  await sleep(3200);
+  check('Dâng đủ mâm 11 món', (await placed()) === 11);
   await shot('6-dang-le');
+  check('Chiều sâu: các lớp xê dịch theo con trỏ', await js(`(() => { window.dispatchEvent(new PointerEvent('pointermove', { clientX: 400, clientY: 100 })); return new Set([...document.querySelectorAll('.plane[data-depth]')].map((e) => e.style.transform)).size === 4; })()`));
 
   // Đọc kinh
   await click('#btnSutra');
@@ -320,6 +334,10 @@ async function run() {
   web.reload();
   await new Promise((r) => web.once('did-finish-load', r));
   await sleep(500);
+  check('Mở lại vẫn còn mâm lễ', (await placed()) === 11);
+  await click('#btnOffer');
+  await click('#btnOfferClear');
+  check('Dọn bàn thờ', (await placed()) === 0);
   check('Mở lại vẫn còn hương đang cháy', await js('App.incense.burning'));
   check('Ngày mới, bộ đếm về 0', (await count()) === 0, await count());
   await js(`(() => { const s = App.store.get('incense'); s.start -= s.duration - 400; App.store.set('incense', s); })()`);

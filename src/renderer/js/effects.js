@@ -35,7 +35,12 @@ App.effects = (() => {
     vx: random(-3, 3), vy: random(-5, -1.5), phase: random(0, 6.28)
   }));
   const steamers = new Set(['cups']);
-  const STEAM = { cups: [[187, 287], [210, 287], [233, 287]], tea: [[281, 271], [312, 264]] };
+  const { layers, points } = App.layout;
+  const above = (name, dx = 0.5, dy = 0.08) => {
+    const [x, y, w, h] = layers[`le-${name}`];
+    return [x + w * dx, y + h * dy];
+  };
+  const STEAM = { cups: points.cups, tea: [above('tea', 0.04, 0.3), above('tea')], bao: [above('bao', 0.35), above('bao', 0.6)], xoi: [above('xoi')] };
 
   let emberTips = [];
   let running = true;
@@ -103,9 +108,9 @@ App.effects = (() => {
     g.clearRect(0, 0, W, H);
 
     g.globalCompositeOperation = 'lighter';
-    [80, 340].forEach((x, i) => {
+    points.candles.forEach(([x, y], i) => {
       const flicker = 0.5 + 0.09 * Math.sin(now * 9 + i * 2) + 0.06 * Math.sin(now * 23 + i);
-      drawSprite(glowSprite, x, 217, 62 + flicker * 12, flicker * 0.75);
+      drawSprite(glowSprite, x, y - 8, 62 + flicker * 12, flicker * 0.75);
     });
 
     if (emberTips.length) emitSmoke(dt);
@@ -154,7 +159,11 @@ App.effects = (() => {
   return {
     burst,
     setEmbers(tips) { emberTips = tips; },
-    addSteam(key) { steamers.add(key); },
+    /** Các món đang bốc hơi (món không có hơi thì bỏ qua). */
+    setSteam(keys) {
+      steamers.clear();
+      for (const key of ['cups', ...keys]) if (STEAM[key]) steamers.add(key);
+    },
     get smokeCount() { return smoke.length; },
     /** Ngừng vẽ khi cửa sổ ẩn để không tốn CPU. */
     setRunning(value) {

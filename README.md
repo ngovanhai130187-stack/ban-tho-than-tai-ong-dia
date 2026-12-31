@@ -1,7 +1,7 @@
 # Bàn Thờ Thần Tài - Ông Địa Thư Giãn
 
 Ứng dụng nhỏ trên màn hình Windows giúp giảm căng thẳng: thắp hương, gõ mõ, đọc kinh, hít thở và dâng lễ.
-Chạy offline, chỉ dùng mạng để xem và tải bản mới: hình vẽ bằng SVG/Canvas, âm thanh tổng hợp bằng Web Audio, font chữ nhúng sẵn.
+Chạy offline, chỉ dùng mạng để xem và tải bản mới: hình 3D kết xuất sẵn, âm thanh tổng hợp bằng Web Audio, font chữ nhúng sẵn.
 
 ## Chạy thử
 
@@ -28,6 +28,18 @@ Chỉ build một loại: `npm run build:setup` hoặc `npm run build:portable`.
 - Lần build đầu cần mạng để tải Electron và công cụ đóng gói.
 - File chưa có chữ ký số nên Windows SmartScreen có thể cảnh báo: chọn **More info → Run anyway**.
 - Mỗi lần mở, bản portable tự giải nén nên có thể mất vài giây.
+
+## Hình 3D
+
+Bàn thờ được dựng bằng Blender trong `art3d/` rồi kết xuất sẵn thành các lớp ảnh ở `src/renderer/img/`, nên ứng dụng
+không cần card đồ họa mạnh. Muốn sửa hình: đổi `art3d/scene.py`, rồi chạy
+
+```bash
+pip install bpy fonttools brotli pillow
+python art3d/render.py --out src/renderer/img
+```
+
+Thêm `--only le-pig le-tea` để chỉ làm lại vài lớp.
 
 ## Cập nhật
 
@@ -65,7 +77,7 @@ thiếu chúng, bản mới không cài đè lên bản cũ được. Nếu khô
 | Gõ mõ | Bấm vào mõ hoặc nhấn **Space**; **Tự động gõ** có thanh chỉnh nhịp |
 | Đọc kinh / thư giãn | Nút **Đọc kinh**; bấm vào khung chữ để sang câu tiếp |
 | Hít thở 4-4-4 | Nút **Thở 4-4-4**; **Esc** để dừng |
-| Dâng lễ | Nút **Dâng lễ**: cà phê sữa đá, trà nóng, trái cây |
+| Dâng lễ | Nút **Dâng lễ**: 11 món (hoa cúc, mâm ngũ quả, chuối, trà, cà phê sữa đá, trà sữa, bánh bao, bánh chưng, xôi gấc, heo quay, thỏi vàng); **Dâng đủ mâm** bày tất cả, **Dọn bàn thờ** để dọn. Mâm lễ giữ đến hết ngày |
 | Nhạc nền | Nút **♪** trên thanh tiêu đề để bật/tắt. Trong **Cài đặt**: *Tụng niệm không lời*, *Thiền tĩnh lặng*, hoặc chọn file .mp3 của bạn (ví dụ Chú Đại Bi) |
 | Âm lượng, nhạc riêng, độ trong suốt | Nút **Cài đặt** |
 | Phóng to, thu nhỏ | Kéo mép hoặc góc cửa sổ như cửa sổ Windows thường (từ 50% đến 200%, luôn giữ đúng tỷ lệ), hoặc chọn cỡ trong **Cài đặt** |
@@ -83,6 +95,7 @@ android/        vỏ Android (WebView), dùng chung src/renderer
 src/renderer/   giao diện: index.html, css/, fonts/, js/
 build/          biểu tượng ứng dụng
 scripts/        vẽ lại biểu tượng (npm run icons)
+art3d/          mô hình 3D của bàn thờ (Blender) và lệnh kết xuất
 test/           kiểm thử tự động trên ứng dụng thật (npm test)
 ```
 
