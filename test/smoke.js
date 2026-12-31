@@ -90,7 +90,8 @@ async function run() {
     const out = {};
     for (const [name, args] of [['woodblock', []], ['smallBell', []], ['bowl', []], ['ignite', []], ['crackle', []], ['pluck', [440]], ['pad', [[110, 146], 2]], ['hum', [146, 1.5]], ['flute', [440, 1.5]]]) {
       const ctx = new OfflineAudioContext(1, 44100 * 2, 44100);
-      App.synth[name](ctx, ctx.destination, 0.01, ...args);
+      // Tiếng lách tách cố ý to nhỏ ngẫu nhiên, nên nghe cả một tràng thay vì một tiếng
+      for (let i = 0; i < (name === 'crackle' ? 24 : 1); i++) App.synth[name](ctx, ctx.destination, 0.01 + i * 0.05, ...args);
       const data = (await ctx.startRendering()).getChannelData(0);
       out[name] = +data.reduce((m, v) => Math.max(m, Math.abs(v)), 0).toFixed(3);
     }
