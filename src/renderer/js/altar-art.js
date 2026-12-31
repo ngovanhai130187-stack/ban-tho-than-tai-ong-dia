@@ -5,13 +5,10 @@
  */
 App.art = (() => {
   const { layers, points } = App.layout;
-  const MO = { width: 187, height: 114.4 };
 
-  const place = ([x, y, width, height], frame) => frame
-    ? `left:${(x / frame.width) * 100}%;top:${(y / frame.height) * 100}%;width:${(width / frame.width) * 100}%`
-    : `left:${x}px;top:${y}px;width:${width}px;height:${height}px`;
-  const image = (name, { id = '', className = '', frame, at = layers[name] } = {}) =>
-    `<img src="img/${name}.webp" alt="" draggable="false"${id && ` id="${id}"`} class="layer ${className}" style="${place(at, frame)}">`;
+  const place = ([x, y, width, height]) => `left:${x}px;top:${y}px;width:${width}px;height:${height}px`;
+  const image = (name, { id = '', className = '', at = layers[name] } = {}) =>
+    `<img src="img/${name}.webp" alt="" draggable="false"${id && ` id="${id}"`} class="layer ${className}" style="${place(at)}">`;
   const origin = ([x, y]) => `transform-origin:${x}px ${y}px`;
 
   /** Một ông: thân thở nhẹ, đầu gật gù với ba nét mặt chồng lên nhau. */
@@ -50,8 +47,12 @@ App.art = (() => {
     </div>`;
   }
 
-  const mo = () => `<span class="mo-art">
-    ${image('mo-cushion', { frame: MO })}${image('mo-body', { id: 'moBody', frame: MO })}${image('mo-mallet', { id: 'mallet', frame: MO })}</span>`;
+  // Cái mõ nằm trong SVG để tự co cho vừa mọi khung mà không méo.
+  const moLayer = (name, id = '') => {
+    const [x, y, width, height] = layers[name];
+    return `<image href="img/${name}.webp"${id && ` id="${id}"`} x="${x}" y="${y}" width="${width}" height="${height}"/>`;
+  };
+  const mo = () => `<svg viewBox="0 0 187 114.4" aria-hidden="true">${moLayer('mo-cushion')}${moLayer('mo-body', 'moBody')}${moLayer('mo-mallet', 'mallet')}</svg>`;
 
   /** Biểu tượng nét cho các nút. */
   const icon = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;

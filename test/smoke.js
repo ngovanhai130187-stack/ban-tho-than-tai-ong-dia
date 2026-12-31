@@ -159,6 +159,8 @@ async function run() {
   check('Có khói hương', smoke > 200, `${smoke} hạt`);
   await shot('4-khoi-huong');
 
+  check('Không phần nào tràn ngang', await js(`[...document.querySelectorAll('#moArea *, #toolbar *, #sutra *')].every((e) => { const r = e.getBoundingClientRect(); return !r.width || e.closest('svg') || (r.left >= document.body.getBoundingClientRect().left && r.right <= document.body.getBoundingClientRect().right); })`));
+
   // Dâng lễ
   const placed = () => js(`document.querySelectorAll('.offering.placed').length`);
   check('Mọi lớp ảnh 3D nạp được', await js(`[...document.images].length > 30 && [...document.images].every((i) => i.complete && i.naturalWidth > 0)`), await js('document.images.length'));

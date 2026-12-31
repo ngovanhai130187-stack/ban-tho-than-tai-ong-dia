@@ -18,7 +18,7 @@ body {
   font: 400 13px/1.4 'Be Vietnam Pro', 'Segoe UI', sans-serif; color: var(--cream);
   background: linear-gradient(#5b2010, #2a0d0a); user-select: none; cursor: default;
 }
-body::after { content: ''; position: absolute; inset: 0; border: 1px solid #b87a22; pointer-events: none; z-index: 50; }
+body::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border: 1px solid #b87a22; pointer-events: none; z-index: 50; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
 svg { display: block; }
@@ -36,7 +36,7 @@ svg { display: block; }
 
 /* Bàn thờ */
 #stage { flex: 0 0 340px; position: relative; overflow: hidden; }
-#fx { position: absolute; inset: 0; width: 420px; height: 340px; pointer-events: none; }
+#fx { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 420px; height: 340px; pointer-events: none; }
 #stageArt, #altar { position: absolute; left: 0; top: 0; width: 420px; height: 340px; }
 .layer { position: absolute; display: block; user-select: none; pointer-events: none; }
 .overlay { left: 0; top: 0; width: 100%; height: 100%; }
@@ -88,9 +88,11 @@ svg { display: block; }
 #incenseBar { height: 100%; background: linear-gradient(90deg, #b3261a, #ff7a1c 85%, #ffe08a); transform-origin: left; transform: scaleX(0); transition: transform .5s linear; }
 
 /* Mõ */
-#moArea { flex: 0 0 104px; display: grid; grid-template-columns: 1fr 166px 1fr; align-items: center; padding: 0 12px; }
+#moArea { flex: 0 0 104px; display: grid; grid-template-columns: minmax(0, 1fr) 166px minmax(0, 1fr); align-items: center; padding: 0 12px; }
 #moButton { height: 102px; border-radius: 14px; }
-.mo-art { display: block; position: relative; height: 100%; aspect-ratio: 170 / 104; max-width: 100%; margin: 0 auto; }
+#moButton { min-width: 0; }
+#moButton svg { display: block; width: 100%; height: 100%; }
+#moBody, #mallet { transform-box: fill-box; }
 #moBody { transform-origin: 50% 95%; }
 #mallet { transform-origin: 98% 95%; }
 .counter { display: grid; text-align: center; line-height: 1.25; }
@@ -202,9 +204,9 @@ input[type=range]::-webkit-slider-thumb { appearance: none; width: 15px; height:
 #btnUpdateLater svg { width: 16px; }
 
 /* Hít thở */
-#breathing { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; align-content: center; gap: 12px; background: rgb(29 8 6 / .74); }
+#breathing { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 10; display: grid; place-items: center; align-content: center; gap: 12px; background: rgb(29 8 6 / .74); }
 .breath-wrap { width: 216px; height: 216px; position: relative; display: grid; place-items: center; }
-.breath-wrap::before { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 1.5px dashed var(--line); }
+.breath-wrap::before { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 50%; border: 1.5px dashed var(--line); }
 #breathCircle { width: 208px; height: 208px; border-radius: 50%; background: radial-gradient(circle, #ffe9a8, #e89a33 62%, #b3431a); box-shadow: 0 0 40px rgb(255 170 60 / .55); transform: scale(.48); }
 #breathCircle.inhale, #breathCircle.hold { transform: scale(1); }
 #breathCircle.inhale, #breathCircle.exhale { transition: transform 4s ease-in-out; }
@@ -225,7 +227,7 @@ input[type=range]::-webkit-slider-thumb { appearance: none; width: 15px; height:
 .mobile #floats { top: 392px; }
 .mobile #moArea { flex: 3 1 90px; min-height: 0; }
 .mobile #moButton { height: 100%; max-height: 190px; }
-.mobile #moArea { grid-template-columns: 96px 1fr 104px; gap: 6px; }
+.mobile #moArea { grid-template-columns: 96px minmax(0, 1fr) 104px; gap: 6px; }
 .mobile #sutra { flex: 1 1 58px; max-height: 110px; }
 .mobile #sutra p { font-size: 15px; }
 .mobile #toolbar { flex: 1 0 60px; max-height: 84px; font-size: 12px; }
