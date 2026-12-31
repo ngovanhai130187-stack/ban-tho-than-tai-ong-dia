@@ -177,7 +177,18 @@ async function run() {
   await sleep(3200);
   check('Dâng đủ mâm 11 món', (await placed()) === 11);
   await shot('6-dang-le');
-  check('Chiều sâu: các lớp xê dịch theo con trỏ', await js(`(() => { window.dispatchEvent(new PointerEvent('pointermove', { clientX: 400, clientY: 100 })); return new Set([...document.querySelectorAll('.plane[data-depth]')].map((e) => e.style.transform)).size === 4; })()`));
+  // Windows có thể đang tắt hiệu ứng hoạt hình, nên thử rõ ràng cả hai chế độ
+  console.log('Máy này tắt hiệu ứng hoạt hình:', await js(`matchMedia('(prefers-reduced-motion: reduce)').matches`));
+  const planesAfterMove = async (motion, x) => {
+    await win.webContents.debugger.sendCommand('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: motion }] });
+    return js(`(() => { window.dispatchEvent(new PointerEvent('pointermove', { clientX: ${x}, clientY: 100 })); return [...document.querySelectorAll('.plane[data-depth]')].map((e) => e.style.transform); })()`);
+  };
+  win.webContents.debugger.attach('1.3');
+  const moved = await planesAfterMove('no-preference', 400);
+  const still = await planesAfterMove('reduce', 20);
+  win.webContents.debugger.detach();
+  check('Chiều sâu: các lớp xê dịch theo con trỏ', new Set(moved).size === 4, moved.join(' '));
+  check('Tắt hiệu ứng hoạt hình thì các lớp đứng yên', still.join() === moved.join());
 
   // Đọc kinh
   await click('#btnSutra');
